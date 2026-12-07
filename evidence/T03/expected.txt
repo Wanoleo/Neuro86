@@ -1,0 +1,1 @@
+Before training, prediction and inspection report no model. Reject invalid menu, gate, cap, overlong line, binary input. Esc cancels. Train AND at cap 100, inspect, predict 11->1. Train XOR cap 1 and identify capped model. EOF/exit returns to DOS. Re-run all 120 epoch traces and math vectors.

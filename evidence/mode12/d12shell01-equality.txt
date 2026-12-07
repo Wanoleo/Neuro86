@@ -1,0 +1,1 @@
+PASS: shared shell preserves both previous full VGA frames byte-for-byte

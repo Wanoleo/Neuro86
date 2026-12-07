@@ -1,0 +1,2 @@
+PASS: six distinct navigation icon locations contain their expected graphics
+PASS: actual 640x480 VGA frames, six-card geometry, palette and focus transition

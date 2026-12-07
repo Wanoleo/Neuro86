@@ -1,0 +1,1 @@
+PASS: training-point markers, parameter panel, sample count and synthetic notice

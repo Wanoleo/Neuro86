@@ -1,0 +1,1 @@
+PASS: all 307,200 pixels match four independently laid-out font styles and clipped corner; invalid strings drew nothing

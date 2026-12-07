@@ -1,0 +1,10 @@
+c12X dw 0
+c12Y dw 0
+c12Width dw 0
+c12Height dw 0
+c12Start dw 0
+c12Color db 0
+c12Plane db 0
+c12Result db 0
+c12OldIndex db 0
+c12OldMask db 0

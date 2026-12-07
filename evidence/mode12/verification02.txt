@@ -1,0 +1,3 @@
+PASS: plane sizes and independent rectangle pixel checks
+40 full-screen fills: 40 BIOS ticks, about 2.20 seconds (timer resolution ~55 ms)
+mouse reset result=0xffff, programmatic position=(160,300)

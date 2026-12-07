@@ -1,0 +1,1 @@
+PASS: 160 rectangle acceptance/rejection cases; all 307,200 pixels match independent sequential clipping

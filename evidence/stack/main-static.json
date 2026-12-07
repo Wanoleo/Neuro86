@@ -1,0 +1,820 @@
+{
+ "root": "main.asm",
+ "entry": "main",
+ "defines": [],
+ "instructions": 9195,
+ "procedures": 141,
+ "reachable_from_entry": 138,
+ "stack_bytes_declared": 1024,
+ "app_max_depth_bytes": 96,
+ "app_max_depth_at_int_including_frame": 102,
+ "worst_chain": [
+  "main",
+  "d12_run",
+  "dg12_run",
+  "dg12_do_train",
+  "digit_train",
+  "progress_count",
+  "dg12_progress",
+  "c12_number",
+  "c12_text",
+  "c12_text_pixel"
+ ],
+ "errors": [],
+ "depths": {
+  "a12_draw": 64,
+  "a12_hit": 0,
+  "a12_run": 66,
+  "activate": 0,
+  "bit_input": 6,
+  "boundary": 10,
+  "c12_button": 72,
+  "c12_diagnostic": 64,
+  "c12_fill": 18,
+  "c12_hit": 2,
+  "c12_line": 40,
+  "c12_number": 62,
+  "c12_palette": 20,
+  "c12_panel": 54,
+  "c12_rect": 40,
+  "c12_text": 40,
+  "c12_text_pixel": 18,
+  "c12_text_restore_vga": 0,
+  "c12_text_save_vga": 0,
+  "c12_wide": 62,
+  "capture": 2,
+  "chart_page": 38,
+  "checked_add": 0,
+  "confirm_page": 26,
+  "coordinate_page": 38,
+  "d12_draw": 48,
+  "d12_draw_card": 46,
+  "d12_exit_hit": 0,
+  "d12_header_back": 42,
+  "d12_icon": 44,
+  "d12_icon_shape": 42,
+  "d12_key": 0,
+  "d12_modal_key": 2,
+  "d12_mouse_hit": 0,
+  "d12_nav_click": 10,
+  "d12_nav_hit": 8,
+  "d12_run": 94,
+  "d12_shell": 42,
+  "dashboard": 26,
+  "desktop": 90,
+  "dg12_do_clear": 0,
+  "dg12_do_recognize": 4,
+  "dg12_do_train": 90,
+  "dg12_draw": 74,
+  "dg12_hit_test": 0,
+  "dg12_progress": 84,
+  "dg12_run": 92,
+  "dg12_weights_draw": 66,
+  "dg12_weights_modal": 68,
+  "digit_eval": 28,
+  "digit_fixtures": 2,
+  "digit_predict": 2,
+  "digit_score": 0,
+  "digit_train": 88,
+  "edit_coordinate": 40,
+  "enqueue": 0,
+  "f12_confirm_hit": 0,
+  "f12_draw": 74,
+  "f12_hit": 2,
+  "f12_run": 76,
+  "files_page": 38,
+  "fill_rect": 14,
+  "g12_do_reset": 0,
+  "g12_do_step": 90,
+  "g12_do_train": 90,
+  "g12_draw": 74,
+  "g12_hit_test": 0,
+  "g12_limit_key": 0,
+  "g12_panel": 56,
+  "g12_progress": 84,
+  "g12_run": 92,
+  "g12_truth_draw": 64,
+  "g12_truth_modal": 66,
+  "gate_page": 38,
+  "grid_key": 42,
+  "grid_page": 40,
+  "h12_draw": 64,
+  "h12_run": 66,
+  "heat_page": 38,
+  "help_page": 26,
+  "i12_draw": 64,
+  "i12_run": 66,
+  "in_bounds": 0,
+  "inspect_page": 40,
+  "load_model": 6,
+  "mac": 0,
+  "main": 96,
+  "math_test": 2,
+  "menu": 90,
+  "next_event": 4,
+  "number": 14,
+  "p12_apply_edit": 0,
+  "p12_do_reset": 0,
+  "p12_do_train": 18,
+  "p12_draw": 74,
+  "p12_edit_begin": 0,
+  "p12_edit_event": 0,
+  "p12_hit_test": 0,
+  "p12_map_point": 2,
+  "p12_run": 76,
+  "p12_table_draw": 68,
+  "p12_table_modal": 70,
+  "pixel": 8,
+  "plot_page": 38,
+  "point_score": 2,
+  "point_table": 38,
+  "points": 16,
+  "progress_count": 86,
+  "progress_panel": 24,
+  "putc": 2,
+  "q12_draw": 56,
+  "q12_run": 58,
+  "read_model": 4,
+  "readnum": 4,
+  "rename_file": 4,
+  "reset_gate": 0,
+  "save_model": 6,
+  "say": 0,
+  "score": 2,
+  "set_theme": 0,
+  "status": 2,
+  "step_test": 90,
+  "sum_bytes": 0,
+  "themed_clear": 8,
+  "themed_dashboard": 24,
+  "three_vals": 38,
+  "trace_epoch": 16,
+  "train": 88,
+  "transparent_text": 22,
+  "truth_page": 38,
+  "validate_split": 0,
+  "vback": 24,
+  "vclear": 10,
+  "vga": 44,
+  "vhome_page": 26,
+  "video_test": 90,
+  "vnum": 36,
+  "vtext": 22,
+  "vwide": 38,
+  "weight_page": 38,
+  "wide_num": 24
+ },
+ "callgraph": {
+  "c12_palette": [],
+  "c12_fill": [],
+  "c12_text_save_vga": [],
+  "c12_text_pixel": [],
+  "c12_text_restore_vga": [],
+  "c12_rect": [
+   "c12_fill",
+   "c12_text_pixel",
+   "c12_text_restore_vga",
+   "c12_text_save_vga"
+  ],
+  "c12_text": [
+   "c12_text_pixel",
+   "c12_text_restore_vga",
+   "c12_text_save_vga"
+  ],
+  "d12_shell": [
+   "c12_rect",
+   "c12_text"
+  ],
+  "d12_icon_shape": [
+   "c12_rect"
+  ],
+  "d12_icon": [
+   "d12_icon_shape"
+  ],
+  "d12_draw_card": [
+   "c12_rect",
+   "c12_text",
+   "d12_icon"
+  ],
+  "d12_draw": [
+   "c12_rect",
+   "c12_text",
+   "d12_draw_card",
+   "d12_shell"
+  ],
+  "d12_mouse_hit": [],
+  "d12_header_back": [
+   "c12_rect",
+   "c12_text"
+  ],
+  "c12_panel": [
+   "c12_rect"
+  ],
+  "c12_line": [
+   "c12_text_pixel",
+   "c12_text_restore_vga",
+   "c12_text_save_vga"
+  ],
+  "c12_number": [
+   "c12_text"
+  ],
+  "c12_wide": [
+   "c12_text"
+  ],
+  "c12_button": [
+   "c12_panel",
+   "c12_text"
+  ],
+  "dg12_draw": [
+   "c12_button",
+   "c12_line",
+   "c12_number",
+   "c12_panel",
+   "c12_rect",
+   "c12_text",
+   "c12_wide",
+   "d12_header_back",
+   "d12_shell"
+  ],
+  "d12_nav_hit": [
+   "d12_mouse_hit"
+  ],
+  "d12_nav_click": [
+   "d12_nav_hit"
+  ],
+  "dg12_hit_test": [],
+  "dg12_weights_draw": [
+   "c12_number",
+   "c12_panel",
+   "c12_text",
+   "d12_header_back",
+   "d12_shell"
+  ],
+  "a12_hit": [],
+  "d12_modal_key": [
+   "a12_hit"
+  ],
+  "dg12_weights_modal": [
+   "d12_modal_key",
+   "dg12_weights_draw"
+  ],
+  "validate_split": [],
+  "say": [],
+  "digit_fixtures": [
+   "say",
+   "validate_split"
+  ],
+  "digit_score": [],
+  "digit_predict": [
+   "digit_score"
+  ],
+  "g12_progress": [
+   "c12_number",
+   "c12_rect",
+   "c12_text"
+  ],
+  "dg12_progress": [
+   "c12_number",
+   "c12_rect",
+   "c12_text"
+  ],
+  "pixel": [],
+  "fill_rect": [
+   "pixel"
+  ],
+  "vtext": [],
+  "vnum": [
+   "vtext"
+  ],
+  "capture": [],
+  "progress_count": [
+   "capture",
+   "dg12_progress",
+   "fill_rect",
+   "g12_progress",
+   "vnum",
+   "vtext"
+  ],
+  "activate": [],
+  "putc": [],
+  "number": [
+   "putc"
+  ],
+  "wide_num": [
+   "putc"
+  ],
+  "digit_eval": [
+   "digit_predict",
+   "number",
+   "say",
+   "wide_num"
+  ],
+  "digit_train": [
+   "activate",
+   "digit_eval",
+   "digit_fixtures",
+   "digit_predict",
+   "digit_score",
+   "number",
+   "progress_count",
+   "say"
+  ],
+  "dg12_do_train": [
+   "digit_train"
+  ],
+  "dg12_do_clear": [],
+  "dg12_do_recognize": [
+   "digit_predict"
+  ],
+  "dg12_run": [
+   "d12_nav_click",
+   "dg12_do_clear",
+   "dg12_do_recognize",
+   "dg12_do_train",
+   "dg12_draw",
+   "dg12_hit_test",
+   "dg12_weights_modal"
+  ],
+  "a12_draw": [
+   "c12_line",
+   "c12_number",
+   "c12_panel",
+   "c12_rect",
+   "c12_text",
+   "d12_shell"
+  ],
+  "a12_run": [
+   "a12_draw",
+   "a12_hit",
+   "d12_nav_click"
+  ],
+  "h12_draw": [
+   "c12_number",
+   "c12_panel",
+   "c12_rect",
+   "c12_text",
+   "d12_shell"
+  ],
+  "h12_run": [
+   "a12_hit",
+   "d12_nav_click",
+   "h12_draw"
+  ],
+  "i12_draw": [
+   "c12_number",
+   "c12_panel",
+   "c12_rect",
+   "c12_text",
+   "c12_wide",
+   "d12_shell"
+  ],
+  "i12_run": [
+   "a12_hit",
+   "d12_nav_click",
+   "i12_draw"
+  ],
+  "f12_draw": [
+   "c12_button",
+   "c12_number",
+   "c12_panel",
+   "c12_rect",
+   "c12_text",
+   "d12_shell"
+  ],
+  "f12_hit": [
+   "a12_hit"
+  ],
+  "f12_confirm_hit": [],
+  "sum_bytes": [],
+  "read_model": [
+   "sum_bytes"
+  ],
+  "rename_file": [],
+  "save_model": [
+   "read_model",
+   "rename_file",
+   "sum_bytes"
+  ],
+  "load_model": [
+   "read_model"
+  ],
+  "f12_run": [
+   "c12_button",
+   "c12_panel",
+   "c12_text",
+   "d12_nav_click",
+   "f12_confirm_hit",
+   "f12_draw",
+   "f12_hit",
+   "load_model",
+   "save_model"
+  ],
+  "q12_draw": [
+   "c12_panel",
+   "c12_rect",
+   "c12_text",
+   "d12_shell"
+  ],
+  "q12_run": [
+   "a12_hit",
+   "d12_nav_click",
+   "q12_draw"
+  ],
+  "mac": [],
+  "point_score": [
+   "mac"
+  ],
+  "p12_draw": [
+   "activate",
+   "c12_button",
+   "c12_line",
+   "c12_number",
+   "c12_panel",
+   "c12_rect",
+   "c12_text",
+   "d12_header_back",
+   "d12_shell",
+   "point_score"
+  ],
+  "p12_hit_test": [],
+  "p12_do_reset": [],
+  "p12_table_draw": [
+   "activate",
+   "c12_number",
+   "c12_panel",
+   "c12_text",
+   "d12_header_back",
+   "d12_shell",
+   "point_score"
+  ],
+  "p12_table_modal": [
+   "d12_modal_key",
+   "p12_table_draw"
+  ],
+  "p12_edit_begin": [],
+  "points": [
+   "activate",
+   "number",
+   "point_score",
+   "say"
+  ],
+  "p12_do_train": [
+   "points"
+  ],
+  "p12_map_point": [],
+  "p12_edit_event": [],
+  "p12_run": [
+   "d12_nav_click",
+   "p12_do_reset",
+   "p12_do_train",
+   "p12_draw",
+   "p12_edit_begin",
+   "p12_edit_event",
+   "p12_hit_test",
+   "p12_map_point",
+   "p12_table_modal"
+  ],
+  "g12_panel": [
+   "c12_panel"
+  ],
+  "score": [
+   "mac"
+  ],
+  "trace_epoch": [
+   "activate",
+   "number",
+   "putc",
+   "score"
+  ],
+  "g12_draw": [
+   "activate",
+   "c12_button",
+   "c12_line",
+   "c12_number",
+   "c12_panel",
+   "c12_text",
+   "c12_wide",
+   "d12_header_back",
+   "d12_shell",
+   "g12_panel",
+   "score",
+   "trace_epoch"
+  ],
+  "g12_hit_test": [],
+  "g12_truth_draw": [
+   "activate",
+   "c12_number",
+   "c12_text",
+   "d12_header_back",
+   "d12_shell",
+   "g12_panel",
+   "score"
+  ],
+  "g12_truth_modal": [
+   "d12_modal_key",
+   "g12_truth_draw"
+  ],
+  "g12_do_reset": [],
+  "checked_add": [],
+  "train": [
+   "activate",
+   "checked_add",
+   "progress_count",
+   "score",
+   "trace_epoch"
+  ],
+  "g12_do_step": [
+   "train"
+  ],
+  "g12_do_train": [
+   "train"
+  ],
+  "g12_limit_key": [],
+  "g12_run": [
+   "d12_nav_click",
+   "g12_do_reset",
+   "g12_do_step",
+   "g12_do_train",
+   "g12_draw",
+   "g12_hit_test",
+   "g12_limit_key",
+   "g12_truth_modal"
+  ],
+  "d12_exit_hit": [],
+  "d12_key": [],
+  "d12_run": [
+   "a12_run",
+   "c12_button",
+   "c12_palette",
+   "c12_rect",
+   "c12_text",
+   "d12_draw",
+   "d12_draw_card",
+   "d12_exit_hit",
+   "d12_key",
+   "d12_mouse_hit",
+   "dg12_run",
+   "f12_run",
+   "g12_run",
+   "h12_run",
+   "i12_run",
+   "p12_run",
+   "q12_run"
+  ],
+  "set_theme": [],
+  "themed_clear": [],
+  "themed_dashboard": [
+   "fill_rect",
+   "themed_clear",
+   "vtext"
+  ],
+  "dashboard": [
+   "themed_dashboard"
+  ],
+  "enqueue": [],
+  "next_event": [
+   "capture",
+   "enqueue"
+  ],
+  "vclear": [
+   "themed_clear"
+  ],
+  "vback": [
+   "vtext"
+  ],
+  "point_table": [
+   "activate",
+   "point_score",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "coordinate_page": [
+   "activate",
+   "point_score",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "boundary": [
+   "pixel"
+  ],
+  "plot_page": [
+   "boundary",
+   "capture",
+   "pixel",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "files_page": [
+   "fill_rect",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "weight_page": [
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "heat_page": [
+   "fill_rect",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "vwide": [
+   "vtext"
+  ],
+  "grid_page": [
+   "pixel",
+   "vclear",
+   "vnum",
+   "vtext",
+   "vwide"
+  ],
+  "three_vals": [
+   "vnum"
+  ],
+  "inspect_page": [
+   "capture",
+   "three_vals",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext",
+   "vwide"
+  ],
+  "chart_page": [
+   "capture",
+   "pixel",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "gate_page": [
+   "activate",
+   "fill_rect",
+   "score",
+   "trace_epoch",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "confirm_page": [
+   "fill_rect",
+   "vback",
+   "vclear",
+   "vtext"
+  ],
+  "progress_panel": [
+   "fill_rect",
+   "vclear",
+   "vtext"
+  ],
+  "truth_page": [
+   "activate",
+   "score",
+   "vback",
+   "vclear",
+   "vnum",
+   "vtext"
+  ],
+  "reset_gate": [],
+  "grid_key": [
+   "capture",
+   "digit_predict",
+   "grid_page"
+  ],
+  "edit_coordinate": [
+   "coordinate_page"
+  ],
+  "help_page": [
+   "vback",
+   "vclear",
+   "vtext"
+  ],
+  "desktop": [
+   "chart_page",
+   "confirm_page",
+   "coordinate_page",
+   "dashboard",
+   "digit_train",
+   "edit_coordinate",
+   "files_page",
+   "gate_page",
+   "grid_key",
+   "grid_page",
+   "heat_page",
+   "help_page",
+   "inspect_page",
+   "load_model",
+   "next_event",
+   "plot_page",
+   "point_table",
+   "points",
+   "progress_panel",
+   "reset_gate",
+   "save_model",
+   "set_theme",
+   "train",
+   "truth_page",
+   "weight_page"
+  ],
+  "c12_diagnostic": [
+   "c12_fill",
+   "c12_number",
+   "c12_palette",
+   "c12_rect",
+   "c12_text"
+  ],
+  "vhome_page": [
+   "vback",
+   "vclear",
+   "vtext"
+  ],
+  "vga": [
+   "capture",
+   "chart_page",
+   "grid_key",
+   "grid_page",
+   "inspect_page",
+   "plot_page",
+   "vhome_page"
+  ],
+  "video_test": [
+   "digit_train",
+   "enqueue",
+   "pixel",
+   "say",
+   "train",
+   "vclear",
+   "vga"
+  ],
+  "step_test": [
+   "reset_gate",
+   "train"
+  ],
+  "readnum": [
+   "putc",
+   "say"
+  ],
+  "status": [
+   "say"
+  ],
+  "bit_input": [
+   "readnum"
+  ],
+  "menu": [
+   "activate",
+   "bit_input",
+   "digit_train",
+   "load_model",
+   "number",
+   "points",
+   "readnum",
+   "save_model",
+   "say",
+   "score",
+   "status",
+   "trace_epoch",
+   "train",
+   "vga"
+  ],
+  "in_bounds": [],
+  "math_test": [
+   "activate",
+   "checked_add",
+   "in_bounds",
+   "mac"
+  ],
+  "main": [
+   "c12_diagnostic",
+   "d12_run",
+   "desktop",
+   "math_test",
+   "menu",
+   "step_test",
+   "train",
+   "video_test"
+  ],
+  "transparent_text": [],
+  "c12_hit": [],
+  "p12_apply_edit": []
+ },
+ "int_vectors": {
+  "10h": 25,
+  "16h": 29,
+  "21h": 23,
+  "33h": 76
+ }
+}

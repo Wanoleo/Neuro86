@@ -1,0 +1,1 @@
+PASS: empty and trained frames; 10 visible AND curve points match independent epoch reference (coincident points overlap)

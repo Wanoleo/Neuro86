@@ -1,0 +1,1 @@
+PASS: reconstructed digit_studio.png, digit_weights.png

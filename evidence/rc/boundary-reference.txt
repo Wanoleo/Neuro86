@@ -1,0 +1,1 @@
+PASS: 8 decision-boundary pixels match independent model (8, 4, -1)

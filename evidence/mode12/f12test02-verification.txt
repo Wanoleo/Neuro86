@@ -1,0 +1,1 @@
+PASS: empty and populated model-manager frames captured; guest checks save/load round-trip and hit boundaries

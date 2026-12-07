@@ -1,0 +1,1 @@
+PASS: integrated Mode12 diagnostic

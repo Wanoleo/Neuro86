@@ -1,0 +1,13 @@
+> **Current modernization status (2026-12-04):** The material below records earlier candidates and must not be read as acceptance of the Mode 12h candidate. The current candidate and outstanding physical-input, visual, journey, launcher and release gates are tracked in [docs/GRAPHICS_PROGRESS.md](docs/GRAPHICS_PROGRESS.md). No modernized release has been promoted.
+
+# Security and instruction-set audit
+
+The target is an offline, single-user DOS process. Model loading reads at most 21 bytes and accepts exactly 20 for a gate. Magic, version, kind, dimensions, gate ID, status, epoch bounds and checksum are checked in filebuf before publishing parameters. Fixed filenames, exclusive temporary creation, byte-count checks, close handling and backup renames constrain writes. The model-case RESULT.LOG files and model bytes in build/auditfinal demonstrate malformed loads leave the active OR intact and unrelated fixed-name files survive failed saves. They do not simulate every possible filesystem interruption.
+
+The keyboard parser reads one byte at a time and limits accepted decimal input to three digits while draining bad lines. The maximum transient valid value is 999. Integer gate products use IMUL and DX:AX; signed two-word accumulation uses ADD/ADC. Binary digit sums have magnitude at most 36 × 32768, safely inside signed 32-bit. The digit argmax compares signed high words and unsigned low words. Lowest-index retention implements ties. Ten classes and 35 features bound all model offsets. validate_split checks record space, labels, bit values, nonblank patterns and class counts. The host independently checks uniqueness.
+
+The candidate memory map reports 1647h code, 300Bh data, 100h stack. The pixel routine rejects unsigned x above 319 and y above 199 before computing 320*y+x, whose maximum is 63999. Corner writes, rejected coordinates and mode restoration run in the guest. The gate self-test checks final SP, DS and ES; this demonstrates call balance on that path, not a measured maximum interrupt stack depth.
+
+The source selects .8086. Inspection of the instruction vocabulary and operand forms found one-operand IMUL, single-bit shifts and register/segment pushes. TASM expands long conditionals under JUMPS. No later-CPU instruction requirement was found. Inspect build/auditfinal/MAIN.LST alongside MAIN.MAP. The target used DOSBox and BIOS; no physical 8086 timing certification is claimed.
+
+Confirmed integrity repairs and their negative controls are recorded in FINAL_AUDIT.md. A 16-bit additive checksum detects accidental corruption but cannot authenticate a model. Access to the mount remains a trust boundary.

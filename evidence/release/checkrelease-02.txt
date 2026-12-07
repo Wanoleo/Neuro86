@@ -1,0 +1,4 @@
+executable SHA-256 0796EB3EA0D5E1E22D51100FFB8836ADA1B1A4839D3A1B2835D400ED9D8ADF64
+ZIP SHA-256 7D357759540560EFBCFD38B16BDB99AE3372B0C17DEE6C9CA909D8DE85ADC8F7
+102 manifest entries; 1 reports checked
+PASS: identical clean-stage executables, packaged executable, manifest, ZIP contents and report hashes correspond

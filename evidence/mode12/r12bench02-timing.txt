@@ -1,0 +1,1 @@
+Unaligned 638x200 fill: 1 BIOS ticks, approx 0.05 seconds (55 ms resolution)

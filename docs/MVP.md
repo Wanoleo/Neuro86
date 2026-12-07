@@ -1,0 +1,2 @@
+# MVP contract
+Menu: train gate, predict, inspect, save/load, exit. AND/OR/NAND/NOR/XOR datasets; zero initialization, learning rate 1, fixed order, max 100 epochs default (range 1–100), convergence only when a complete epoch has zero mistakes. Show epoch, online mistakes, post-epoch accuracy, weights and bias. Predict only with a valid model; nonconverged model explicitly marked. Save/load gate model. Keyboard input rejects invalid values without mutation. Return to DOS on exit. MVP complete only after A01–A08 pass. No VGA or digit recognition required for MVP.

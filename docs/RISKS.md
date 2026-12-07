@@ -1,0 +1,2 @@
+# Risk register
+High: toolchain unavailable -> environment gate; unsupported opcodes -> .8086 and listing; overflow -> checked arithmetic; GUI testing unavailable -> manual evidence pending; digit accuracy low -> report actual metrics, do not overclaim. Medium: scope creep -> MVP checkpoint; dataset leakage -> global dedup; file corruption -> staged load and backup; session interruption -> progress ledger; autonomous regressions -> full regression and retry cap. No production deployment or security guarantee. Escalate scope changes to user.

@@ -1,0 +1,1 @@
+T00 expected: TASM and TLINK succeed, listing and map are produced, DOS program prints NEURO86 READY and exits zero. PASS.TAG is created only after all three commands succeed.

@@ -1,0 +1,22 @@
+# Generated builds and temporary files
+build/
+*.obj
+*.map
+*.lst
+*.zip
+*.log
+*.tmp
+
+# Local runtime dependencies
+DOSBox/
+DOSBox-Staging/
+
+# Editor and system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local configuration and secrets
+.env
+.env.*

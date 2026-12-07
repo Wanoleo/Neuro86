@@ -1,0 +1,20 @@
+PASS: MVP regression and signed 2D fixture.
+PASS: 500 digit scores, 50 predictions and tie flags, confusion matrix, epochs, held-out accuracy, blank/tie checks.
+PASS: independently located chart/plot markers and grid state pixels
+PASS: freshly generated independent reference outputs
+PASS: 40 desktop states, training metrics, heatmap cells, drawing, storage, silent output and default launch/exit
+PASS: six reference epochs through step entry and 27 extended graphical states
+PASS: training-point markers, parameter panel, sample count and synthetic notice
+PASS: 8 decision-boundary pixels match independent model (8, 4, -1)
+PASS: integrated Mode 12h fill and mode-restoration diagnostic
+PASS: integrated dashboard selection and real gate-screen handoff
+PASS: Mode 12 guest batches include keyboard navigation, multi-module, step/reset, signed-edit and two-process storage journeys
+PASS: eight actual training markers and boundary samples match independent weights (8, 4, -1)
+PASS: reconstructed plot_2d.png, plot_table.png
+PASS: reconstructed digit_studio.png, digit_weights.png
+PASS: empty and trained frames; 10 visible AND curve points match independent epoch reference (coincident points overlap)
+PASS: empty state and all 100 colour-coded cells match independent 50-sample diagonal reference
+PASS: empty and trained inspector frames captured; guest checks actual update components
+PASS: empty and populated model-manager frames captured; guest checks save/load round-trip and hit boundaries
+PASS: actual 640x480 help frame contains four panel borders
+PASS: Mode 12 2D input, plot mapping, independent digit scores and bias display

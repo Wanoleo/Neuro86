@@ -1,0 +1,1 @@
+Clean assembly and link; repeat arithmetic, all gate epochs, menu/keyboard/EOF and all model persistence cases. Compare all logs and model images with previous verified results. Ensure segment sizes under 64 KiB, stack balanced and strict 8086 build.

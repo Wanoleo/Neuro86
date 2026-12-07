@@ -1,0 +1,26 @@
+c12TextX dw 0
+c12TextY dw 0
+c12TextStart dw 0
+c12TextCount dw 0
+c12TextRow dw 0
+c12TextCol dw 0
+c12GlyphPtr dw 0
+c12GlyphBits db 0
+c12TextColor db 0
+c12FontBase dw 0
+c12FontWidth dw 0
+c12FontRows dw 0
+c12FontAdvance dw 0
+c12TextScale dw 0
+c12TextStatus db 0
+c12TextSeqIndex db 0
+c12TextSeqMask db 0
+c12TextGcIndex db 0
+c12TextGc0 db 0
+c12TextGc1 db 0
+c12TextGc3 db 0
+c12TextGc4 db 0
+c12TextGc5 db 0
+c12TextGc8 db 0
+include C12FONT.INC
+c12TextWidth dw 0

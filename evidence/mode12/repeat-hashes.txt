@@ -1,0 +1,7 @@
+
+Algorithm Hash                                                             Path
+--------- ----                                                             ----
+SHA256    EAD9C17ABBE70D1777B672F479962A7C71F1C14336E0ED2030BEE36A8D2A58F5 D:\Neuro86_Codex_Specification_Pack\build\mode12repeat01\MODE12.EXE
+SHA256    EAD9C17ABBE70D1777B672F479962A7C71F1C14336E0ED2030BEE36A8D2A58F5 D:\Neuro86_Codex_Specification_Pack\build\mode12repeat02\MODE12.EXE
+
+

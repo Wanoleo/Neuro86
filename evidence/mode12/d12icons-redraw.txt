@@ -1,0 +1,1 @@
+PASS: all four partial-focus planes equal the full-redraw control

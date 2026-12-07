@@ -1,0 +1,53 @@
+# Neuro86
+
+Neuro86 is an offline, keyboard-driven graphical machine learning laboratory written in Intel 8086 assembly. Running NEURO86.EXE opens its 320×200 VGA dashboard. DOS and BIOS services provide the display and input; the learners and model files run entirely inside DOSBox.
+
+## Launch
+
+Start DOSBox and enter the following commands for the packaged graphical build on this machine.
+
+```text
+mount c D:\Neuro86_Codex_Specification_Pack\build\graphical
+c:
+neuro86
+```
+
+| Dashboard key | Workflow |
+|---|---|
+| G | Select a gate with Left/Right, adjust the epoch cap with −/+, and press Enter to train. Toggle inputs with 1 and 2 to see the prediction. The panel shows the active model, epoch, accuracy, weights and bias. |
+| T | Inspect the last gate training run's online mistakes and post-epoch accuracy. |
+| I | Examine the last gate update, including its score components and parameter changes. |
+| P | Train the signed 2D fixture and plot its learned decision boundary. Press V for held-out coordinates, labels, scores and predictions. |
+| D | Press R to train the ten digit neurons. Draw with arrows and Space, predict with Enter and clear with C. W shows the 35 weights and bias of a neuron; digits 0–9 select the neuron. |
+| H | View held-out accuracy and the confusion matrix. Rows are actual classes, columns are predicted classes, and each cell includes its count. |
+| F | Press S to save or L to load the active gate model. Enter confirms the operation. |
+
+Esc returns to the dashboard. From the dashboard, Esc then Enter exits and restores the entry video mode. A DOS mouse driver enables clicking dashboard cards and drawing cells. All operations have keyboard controls. The terminal interface is available with `NEURO86 D` at the DOS prompt.
+
+Gate persistence uses MODEL.DAT with a recoverable MODEL.BAK and exclusive temporary file creation. Loading restores parameters and convergence status. The learning curves and update inspector use live training history. The digit dataset uses synthetic variations of ten 5×7 glyphs; its held-out accuracy applies to this fixture.
+
+## Build and verify
+
+Use PowerShell from the project root with a new, empty staging directory. The local tools are TASM 4.1 and TLINK 7.1.30.1 in C:\TASM\BIN and DOSBox Staging in C:\Program Files\DOSBox Staging. Python is used for host fixture and verification scripts.
+
+```powershell
+.\tests\stage.ps1 build\my-graphics-test
+.\tests\run.ps1 build\my-graphics-test
+.\tests\verify.ps1 build\my-graphics-test
+```
+
+The 640×480 (Mode 12h) candidate uses the same pattern with its own scripts; each command needs a new, empty stage directory:
+
+```powershell
+.\tests\stagemodern.ps1 build\my-modern-test
+.\tests\runmodern.ps1 build\my-modern-test
+.\tests\verifymodern.ps1 build\my-modern-test
+python tests\stackcheck.py modern\src\main.asm modern\src
+.\tests\stagestack.ps1 build\my-stack-test
+.\tests\runmodern.ps1 build\my-stack-test
+python tests\checkstack.py build\my-stack-test
+```
+
+`stackcheck.py` is the static worst-case stack proof; the stack stage repeats the whole regression with a test-only stack watermark build (`/dSTACKPROBE`). A package candidate is assembled from a verified stage with `tests\makepackage.ps1` and checked after extraction with `tests\packageqa.ps1`.
+
+The stage contains the executable, listing, map, DOS logs and actual VGA framebuffer captures. The regression uses explicit diagnostic entry points for the original acceptance suite, runs a graphical keyboard sequence through the application dispatcher, and separately starts the no-argument executable. See docs/PROGRESS.md for the versioned evidence.

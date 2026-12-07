@@ -1,0 +1,7 @@
+
+Algorithm Hash                                                             Path
+--------- ----                                                             ----
+SHA256    6C5F21C15CC53B8E7BB7A4632BD82C1463FE47FB89ABF22F91F9E716A2FF0C90 D:\Neuro86_Codex_Specification_Pack\build\review01\NEURO86.EXE
+SHA256    6C5F21C15CC53B8E7BB7A4632BD82C1463FE47FB89ABF22F91F9E716A2FF0C90 D:\Neuro86_Codex_Specification_Pack\build\review02\NEURO86.EXE
+
+

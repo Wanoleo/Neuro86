@@ -1,0 +1,2 @@
+PASS: eight actual training markers and boundary samples match independent weights (8, 4, -1)
+PASS: reconstructed plot_2d.png, plot_table.png

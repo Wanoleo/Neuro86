@@ -1,0 +1,6 @@
+
+Algorithm : SHA256
+Hash      : 064609B171FE149C7EB053B6546240E85C24768583138FE6BA8D6E17FB28CB8D
+Path      : D:\Neuro86_Codex_Specification_Pack\build\modernresume03\NEURO86.EXE
+
+

@@ -1,0 +1,3 @@
+Signed MAC: -32768*-32768 + (-1) = 3fffffffh. 32767*32767+7fffffffh must flag signed overflow.
+Activation: -1 -> 0; 0 -> 1. Checked word update: 32767+1 and -32768-1 flag overflow, -1+1 yields 0.
+Index: 0 in length 1 accepted, 1 and ffff rejected. All procedures preserve DS, ES and balance stack.
