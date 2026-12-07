@@ -4,9 +4,9 @@ $ErrorActionPreference='Stop'
 Copy-Item modern/src/* -Destination $Directory -Force
 @('neuro86 Z > m12.log','if errorlevel 1 goto m12fail','echo PASS>M12.TAG','goto m12end',':m12fail','echo FAIL>FAIL.TAG',':m12end') | Add-Content -Encoding ascii "$Directory/regress.bat"
 
-Copy-Item tests/d12keys.asm,tests/d12test.bat,tests/STKPROBE.INC -Destination $Directory
+Copy-Item tests/d12keys.asm,tests/d12test.bat,tests/STKPROBE.INC,tests/KEYFEED.INC -Destination $Directory
 Add-Content -Encoding ascii "$Directory/regress.bat" 'call d12test.bat'
-Copy-Item tests/P12TEST.ASM,tests/DG12TEST.ASM,tests/A12TEST.ASM,tests/H12TEST.ASM,tests/I12TEST.ASM,tests/F12TEST.ASM,tests/Q12TEST.ASM,tests/G12RES.ASM,tests/NAV12.ASM,tests/J12TEST.ASM,tests/EDIT12.ASM,tests/STORE12.ASM,tests/DRAW12.ASM,tests/GFXB12.ASM,tests/MOUSE12.ASM,tests/DASH12.ASM -Destination $Directory
+Copy-Item tests/P12TEST.ASM,tests/DG12TEST.ASM,tests/A12TEST.ASM,tests/H12TEST.ASM,tests/I12TEST.ASM,tests/F12TEST.ASM,tests/Q12TEST.ASM,tests/G12RES.ASM,tests/NAV12.ASM,tests/J12TEST.ASM,tests/EDIT12.ASM,tests/STORE12.ASM,tests/DRAW12.ASM,tests/GFXB12.ASM,tests/MOUSE12.ASM,tests/DASH12.ASM,tests/INTER12.ASM -Destination $Directory
 python tests/gfxbcases.py $Directory
 if ($LASTEXITCODE) {throw 'GFXB12 fixtures failed'}
 @('@echo off',
@@ -108,6 +108,12 @@ if ($LASTEXITCODE) {throw 'GFXB12 fixtures failed'}
   'T:\TLINK /m DASH12.OBJ,DASH12.EXE,DASH12.MAP > DASHLINK.LOG',
   'if errorlevel 1 goto fail',
   'mkdir dashcase','copy D12ICON.INC dashcase','cd dashcase','..\dash12',
+  'if errorlevel 1 goto subfail','cd ..',
+  'T:\TASM /la INTER12.ASM,INTER12.OBJ,INTER12.LST > INTERASM.LOG',
+  'if errorlevel 1 goto fail',
+  'T:\TLINK /m INTER12.OBJ,INTER12.EXE,INTER12.MAP > INTERLNK.LOG',
+  'if errorlevel 1 goto fail',
+  'mkdir intcase','cd intcase','..\inter12',
   'if errorlevel 1 goto subfail','cd ..',
   'echo PASS>MORE12.TAG','goto done',
   ':subfail','cd ..',':fail','echo FAIL>FAIL.TAG',':done') |

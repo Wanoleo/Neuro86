@@ -422,126 +422,7 @@ p12_show_params:
  call c12_number
  jc p12_draw_bad
 p12_input_panel:
- ; Right bottom: Signed input & prediction (448,208) 176x168
- mov cx,448
- mov dx,208
- mov bx,176
- mov bp,168
- mov al,8
- mov ah,1
- cmp p12EditMode,0
- je p12_in_box
- mov al,11
- mov ah,3
-p12_in_box:
- call c12_panel
- jc p12_draw_bad
- mov si,offset p12InputHead
- mov cx,458
- mov dx,216
- mov bx,1
- mov al,15
- call c12_text
- jc p12_draw_bad
- mov si,offset p12XLbl
- mov cx,458
- mov dx,242
- mov bx,1
- mov al,7
- call c12_text
- jc p12_draw_bad
- mov al,coordPair
- cbw
- mov cx,542
- mov dx,242
- mov bx,0f01h
- cmp p12EditMode,1
- jne p12_x_col
- cmp p12EditField,0
- jne p12_x_col
- mov bh,11
-p12_x_col:
- call c12_number
- jc p12_draw_bad
- mov si,offset p12YLbl
- mov cx,458
- mov dx,264
- mov bx,1
- mov al,7
- call c12_text
- jc p12_draw_bad
- mov al,coordPair+1
- cbw
- mov cx,542
- mov dx,264
- mov bx,0f01h
- cmp p12EditMode,1
- jne p12_y_col
- cmp p12EditField,1
- jne p12_y_col
- mov bh,11
-p12_y_col:
- call c12_number
- jc p12_draw_bad
- cmp pointEpoch,0
- je p12_input_status
- cmp p12Ready,1
- jne p12_input_status
- mov si,offset coordPair
- call point_score
- mov p12Score,ax
- call activate
- mov p12Guess,ax
- mov si,offset p12ScoreLbl
- mov cx,458
- mov dx,294
- mov bx,1
- mov al,7
- call c12_text
- jc p12_draw_bad
- mov ax,p12Score
- mov cx,542
- mov dx,294
- mov bx,0f01h
- call c12_number
- jc p12_draw_bad
- mov si,offset p12PredLbl
- mov cx,458
- mov dx,316
- mov bx,1
- mov al,7
- call c12_text
- jc p12_draw_bad
- mov ax,p12Guess
- mov cx,542
- mov dx,316
- mov bx,0c01h
- cmp ax,1
- jne p12_pred_col
- mov bh,10
-p12_pred_col:
- call c12_number
- jc p12_draw_bad
-p12_input_status:
- cmp p12Error,0
- je p12_chk_edit_hint
- mov si,offset p12BadInput
- mov cx,458
- mov dx,348
- xor bx,bx
- mov al,12
- call c12_text
- jc p12_draw_bad
- jmp p12_draw_buttons
-p12_chk_edit_hint:
- cmp p12EditMode,1
- jne p12_draw_buttons
- mov si,offset p12EditHint
- mov cx,456
- mov dx,348
- xor bx,bx
- mov al,14
- call c12_text
+ call p12_draw_input
  jc p12_draw_bad
 p12_draw_buttons:
  mov p12Index,0
@@ -669,3 +550,174 @@ p12_tbl_bad:
  stc
  ret
 p12_table_draw endp
+
+; Signed input panel (448,208) 176x168: X/Y fields, score, prediction,
+; editor hint or validation error. Drawn alone while typing.
+p12_draw_input proc near
+ mov cx,448
+ mov dx,208
+ mov bx,176
+ mov bp,168
+ mov al,8
+ mov ah,1
+ cmp p12EditMode,0
+ je p12_in_box
+ mov al,11
+ mov ah,1
+p12_in_box:
+ call c12_panel
+ jc p12_in_bad
+ mov si,offset p12InputHead
+ mov cx,458
+ mov dx,216
+ mov bx,1
+ mov al,15
+ call c12_text
+ jc p12_in_bad
+ mov si,offset p12XLbl
+ mov cx,458
+ mov dx,242
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc p12_in_bad
+ mov si,offset p12YLbl
+ mov cx,458
+ mov dx,264
+ call c12_text
+ jc p12_in_bad
+ xor si,si
+p12_in_field:
+ cmp p12EditMode,0
+ je p12_in_value
+ ; Editing: both fields are boxes; the active one shows the typed text.
+ mov cx,539
+ mov ax,si
+ mov dx,22
+ mul dx
+ add ax,238
+ mov dx,ax
+ mov bx,52
+ mov bp,16
+ xor ax,ax
+ mov al,p12EditField
+ cmp ax,si
+ mov al,0
+ jne p12_in_editbox
+ mov al,1
+p12_in_editbox:
+ call ed_draw_box
+ jc p12_in_bad
+ add cx,3
+ add dx,4
+ mov bx,1
+ cmp al,1
+ jne p12_in_draft
+ call ed_draw_text
+ jc p12_in_bad
+ jmp p12_in_next
+p12_in_draft:
+ mov al,p12Draft[si]
+ cbw
+ mov bx,0f01h
+ call c12_number
+ jc p12_in_bad
+ jmp p12_in_next
+p12_in_value:
+ mov al,coordPair[si]
+ cbw
+ mov cx,542
+ push ax
+ mov ax,si
+ mov dx,22
+ mul dx
+ add ax,242
+ mov dx,ax
+ pop ax
+ mov bx,0f01h
+ call c12_number
+ jc p12_in_bad
+p12_in_next:
+ inc si
+ cmp si,2
+ jb p12_in_field
+ cmp pointEpoch,0
+ je p12_input_status
+ cmp p12Ready,1
+ jne p12_input_status
+ mov si,offset coordPair
+ call point_score
+ mov p12Score,ax
+ call activate
+ mov p12Guess,ax
+ mov si,offset p12ScoreLbl
+ mov cx,458
+ mov dx,294
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc p12_in_bad
+ mov ax,p12Score
+ mov cx,542
+ mov dx,294
+ mov bx,0f01h
+ call c12_number
+ jc p12_in_bad
+ mov si,offset p12PredLbl
+ mov cx,458
+ mov dx,316
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc p12_in_bad
+ mov ax,p12Guess
+ mov cx,542
+ mov dx,316
+ mov bx,0c01h
+ cmp ax,1
+ jne p12_pred_col
+ mov bh,10
+p12_pred_col:
+ call c12_number
+ jc p12_in_bad
+p12_input_status:
+ cmp p12EditMode,1
+ jne p12_chk_error
+ cmp edErr,0
+ je p12_edit_hint_draw
+ mov cx,456
+ mov dx,348
+ call ed_draw_error
+ jc p12_in_bad
+ jmp p12_in_ok
+p12_edit_hint_draw:
+ mov si,offset p12EditHint
+ mov cx,456
+ mov dx,340
+ xor bx,bx
+ mov al,14
+ call c12_text
+ jc p12_in_bad
+ mov si,offset p12EditHint2
+ mov cx,456
+ mov dx,352
+ call c12_text
+ jc p12_in_bad
+ jmp p12_in_ok
+p12_chk_error:
+ cmp p12Error,0
+ je p12_in_ok
+ mov si,offset p12BadInput
+ mov cx,458
+ mov dx,348
+ xor bx,bx
+ mov al,12
+ call c12_text
+ jc p12_in_bad
+p12_in_ok:
+ clc
+ ret
+p12_in_bad:
+ stc
+ ret
+p12_draw_input endp

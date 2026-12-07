@@ -67,12 +67,14 @@ STKSIZE equ 400h
 STKTAG equ <'NAV12   '>
 include STKPROBE.INC
 endif
+include KEYFEED.INC
 main proc
 ifdef STACKPROBE
  call stk_fill
 endif
  mov ax,@data
  mov ds,ax
+ call kf_install
  mov ah,0fh
  int 10h
  and al,7fh
@@ -134,9 +136,16 @@ endif
  mov al,oldMode
  xor ah,ah
  int 10h
+ ; Every scripted key was consumed at an idle point, none extra.
+ cmp cs:kfOverrun,0
+ jne test_bad
+ mov ax,cs:kfHead
+ cmp ax,cs:kfTail
+ jne test_bad
 ifdef STACKPROBE
  call stk_report
 endif
+ call kf_remove
  mov ax,4c00h
  int 21h
 test_bad:
@@ -146,20 +155,11 @@ test_bad:
 ifdef STACKPROBE
  call stk_report
 endif
+ call kf_remove
  mov ax,4c01h
  int 21h
 main endp
-queue_key proc near
- mov ah,5
- int 16h
- or al,al
- jnz queue_bad
- clc
- ret
-queue_bad:
- stc
- ret
-queue_key endp
+; queue_key: test-only key feed in KEYFEED.INC
 
 save_frame proc near
  mov shotPlane,0

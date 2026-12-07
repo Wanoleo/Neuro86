@@ -25,44 +25,12 @@ dg12_draw proc near
  call c12_text
  jc dg12_draw_bad
  ; 5x7 grid of 30x30 cells, 4px gap (stride 34), origin (162,118)
- mov dg12Index,0
+ xor ax,ax
 dg12_cell_loop:
- mov ax,dg12Index
- xor dx,dx
- mov bx,5
- div bx
- mov dg12Row,ax
- mov dg12Col,dx
- mov ax,dx
- mov bx,34
- mul bx
- add ax,162
- mov dg12X,ax
- mov ax,dg12Row
- mov bx,34
- mul bx
- add ax,118
- mov dg12Y,ax
- mov bx,dg12Index
- mov al,8
- mov ah,9
- cmp vGrid[bx],1
- jne dg12_cell_focus
- mov al,11
- mov ah,11
-dg12_cell_focus:
- cmp bx,dg12Cursor
- jne dg12_cell_draw
- mov al,14
-dg12_cell_draw:
- mov cx,dg12X
- mov dx,dg12Y
- mov bx,30
- mov bp,30
- call c12_panel
+ call dg12_draw_cell
  jc dg12_draw_bad
- inc dg12Index
- cmp dg12Index,35
+ inc ax
+ cmp ax,35
  jb dg12_cell_loop
  ; Predicted digit panel (360,88) 264x66
  mov cx,360
@@ -96,6 +64,44 @@ dg12_pred_box:
  jc dg12_draw_bad
  jmp dg12_scores_panel
 dg12_pred_model:
+ cmp dg12Msg,3
+ jb dg12_pred_msg1
+ ; Training finished (3) or was stopped with Esc (4).
+ mov si,offset dg12DoneMsg
+ mov al,10
+ cmp dg12Msg,3
+ je dg12_pred_done_text
+ mov si,offset dg12StopMsg
+ mov al,14
+dg12_pred_done_text:
+ mov cx,372
+ mov dx,114
+ mov bx,1
+ call c12_text
+ jc dg12_draw_bad
+ add cx,c12TextWidth
+ add cx,7
+ mov ax,dEpoch
+ mov bx,0f01h
+ call c12_number
+ jc dg12_draw_bad
+ mov si,offset dg12ConvMsg
+ mov al,10
+ cmp dMist,0
+ je dg12_pred_done_line2
+ mov si,offset dg12CapMsg
+ mov al,14
+ cmp dg12Msg,3
+ je dg12_pred_done_line2
+ mov si,offset dg12PartMsg
+dg12_pred_done_line2:
+ mov cx,372
+ mov dx,132
+ mov bx,1
+ call c12_text
+ jc dg12_draw_bad
+ jmp dg12_scores_panel
+dg12_pred_msg1:
  cmp dg12Msg,1
  jne dg12_pred_chk_res
  mov si,offset dg12BlankMsg
@@ -311,6 +317,14 @@ dg12_btn_st:
  inc dg12Index
  cmp dg12Index,4
  jb dg12_btn_loop
+ ; Message line below the buttons (background area: clear it first).
+ mov cx,144
+ mov dx,428
+ mov bx,480
+ mov bp,12
+ xor al,al
+ call c12_rect
+ jc dg12_draw_bad
  cmp dg12Error,0
  je dg12_draw_ok
  mov si,offset dg12TrainErr
@@ -327,6 +341,50 @@ dg12_draw_bad:
  stc
  ret
 dg12_draw endp
+
+; AX = cell index 0..34: draw that canvas cell (state and cursor).
+; Preserves all registers. CF on failure.
+dg12_draw_cell proc near
+ push ax
+ push bx
+ push cx
+ push dx
+ push bp
+ mov bx,ax
+ xor dx,dx
+ mov cx,5
+ div cx
+ push dx
+ mov cx,34
+ mul cx
+ add ax,118
+ mov bp,ax
+ pop ax
+ mul cx
+ add ax,162
+ mov cx,ax
+ mov dx,bp
+ mov al,8
+ mov ah,9
+ cmp vGrid[bx],1
+ jne dg12_dc_focus
+ mov al,11
+ mov ah,11
+dg12_dc_focus:
+ cmp bx,dg12Cursor
+ jne dg12_dc_draw
+ mov al,14
+dg12_dc_draw:
+ mov bx,30
+ mov bp,30
+ call c12_panel
+ pop bp
+ pop dx
+ pop cx
+ pop bx
+ pop ax
+ ret
+dg12_draw_cell endp
 
 dg12_weights_draw proc near
  mov d12ShellTitle,offset dg12WgtTitle

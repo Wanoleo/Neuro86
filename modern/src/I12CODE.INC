@@ -211,6 +211,7 @@ i12_bad:
  ret
 i12_draw endp
 i12_run proc near
+ mov d12Repaint,0
  call i12_draw
  jc i12_run_bad
  ; Reuse the tested shared modal input and mouse-release loop.

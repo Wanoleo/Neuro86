@@ -63,3 +63,24 @@ d12ShellNav dw 0
 d12AutoExit db 0
 
 d12HeaderBack db 'ESC Back',0
+; Shared Mode 12h input layer state (ui_* in D12INPUT.INC).
+uiCursor db 0
+uiType db 0
+uiHoldScan db 0
+uiPending dw 0
+uiClickX dw 0
+uiClickY dw 0
+uiCancel db 0
+d12Repaint db 0
+; Shared numeric field editor (ed_* in D12INPUT.INC).
+edDivs dw 10000,1000,100,10,1
+edBuf db 8 dup(0)
+edLen dw 0
+edFresh db 0
+edErr db 0
+edMin dw 0
+edMax dw 0
+edCaret db '_',0
+edErrEmpty db 'Type a number first',0
+edErrRange db 'Out of range, allowed',0
+edDots db '..',0

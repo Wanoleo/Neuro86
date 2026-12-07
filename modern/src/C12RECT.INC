@@ -84,26 +84,58 @@ c12_rect_edges:
  cmp ax,c12RectEndX
  je c12_rect_success
 c12_rect_slow:
+ ; Partial edge bytes: at most one byte on each side, written per row
+ ; with a bit mask (same pixels as plotting each edge pixel).
  call c12_text_save_vga
  mov al,c12RectColor
- mov c12TextColor,al
+ call c12_planar_setup
+ mov c12RectLeftPat,0
+ mov c12RectRightPat,0
+ mov ax,c12RectX
+ cmp ax,c12RectInnerX
+ jae c12_rect_no_left
+ mov cl,al
+ and cl,7
+ mov bl,0ffh
+ shr bl,cl
+ and ax,0fff8h
+ mov c12RectLeftX,ax
+ mov cx,c12RectInnerX
+ sub cx,ax
+ mov ch,8
+ sub ch,cl
+ mov cl,ch
+ mov bh,0ffh
+ shl bh,cl
+ and bl,bh
+ mov byte ptr c12RectLeftPat+1,bl
+c12_rect_no_left:
+ mov ax,c12RectInnerEnd
+ cmp ax,c12RectEndX
+ jae c12_rect_no_right
+ mov c12RectRightX,ax
+ mov cx,c12RectEndX
+ sub cx,ax
+ mov ch,8
+ sub ch,cl
+ mov cl,ch
+ mov bh,0ffh
+ shl bh,cl
+ mov byte ptr c12RectRightPat+1,bh
+c12_rect_no_right:
  mov dx,c12RectY
 c12_rect_row:
- mov cx,c12RectX
-c12_rect_left:
- cmp cx,c12RectInnerX
- jae c12_rect_right_start
- call c12_text_pixel
- inc cx
- jmp c12_rect_left
-c12_rect_right_start:
- mov cx,c12RectInnerEnd
+ mov ax,c12RectLeftPat
+ or ax,ax
+ jz c12_rect_right
+ mov cx,c12RectLeftX
+ call c12_text_span
 c12_rect_right:
- cmp cx,c12RectEndX
- jae c12_rect_next_row
- call c12_text_pixel
- inc cx
- jmp c12_rect_right
+ mov ax,c12RectRightPat
+ or ax,ax
+ jz c12_rect_next_row
+ mov cx,c12RectRightX
+ call c12_text_span
 c12_rect_next_row:
  inc dx
  cmp dx,c12RectEndY

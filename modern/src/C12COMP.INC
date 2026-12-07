@@ -11,18 +11,59 @@ c12_panel proc near
  push bp
  mov c12PanBorder,al
  mov c12PanFill,ah
- mov al,c12PanBorder
+ cmp bx,2
+ jbe c12_panel_solid
+ cmp bp,2
+ jbe c12_panel_solid
+ ; Border as four edges and the interior once, so no pixel is painted
+ ; twice (the final image equals border-filled-then-interior).
+ cmp cx,640
+ jae c12_panel_bad
+ cmp dx,480
+ jae c12_panel_bad
+ push bp
+ mov bp,1
+ call c12_rect
+ pop bp
+ jc c12_panel_bad
+ push dx
+ add dx,bp
+ dec dx
+ cmp dx,480
+ jae c12_panel_no_bottom
+ push bp
+ mov bp,1
+ call c12_rect
+ pop bp
+c12_panel_no_bottom:
+ pop dx
+ jc c12_panel_bad
+ inc dx
+ sub bp,2
+ push bx
+ mov bx,1
+ call c12_rect
+ pop bx
+ jc c12_panel_bad
+ push cx
+ add cx,bx
+ dec cx
+ cmp cx,640
+ jae c12_panel_no_right
+ push bx
+ mov bx,1
+ call c12_rect
+ pop bx
+c12_panel_no_right:
+ pop cx
+ jc c12_panel_bad
+ inc cx
+ sub bx,2
+ mov al,c12PanFill
  call c12_rect
  jc c12_panel_bad
- cmp bx,2
- jbe c12_panel_ok
- cmp bp,2
- jbe c12_panel_ok
- inc cx
- inc dx
- sub bx,2
- sub bp,2
- mov al,c12PanFill
+ jmp c12_panel_ok
+c12_panel_solid:
  call c12_rect
  jc c12_panel_bad
 c12_panel_ok:

@@ -1,0 +1,6 @@
+﻿MAIN.ASM: 9837 instructions, 170 procs, 168 reachable from main
+declared stack 1024 bytes; proven application-controlled maximum 90 bytes below entry SP
+maximum application SP offset at an INT including 6-byte CPU frame: 78 bytes
+worst chain: main(90) -> d12_run(88) -> dg12_run(86) -> dg12_do_train(84) -> digit_train(82) -> progress_count(80) -> dg12_progress(78) -> c12_number(56) -> c12_text(34) -> c12_text_span(12)
+INT vectors used: 10h x24, 16h x15, 21h x23, 33h x13
+PASS: no indirect transfers, SP writes, recursion, unbalanced returns or merge conflicts

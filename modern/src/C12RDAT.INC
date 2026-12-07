@@ -8,3 +8,7 @@ c12RectInnerX dw 0
 c12RectInnerEnd dw 0
 c12RectColor db 0
 c12RectStatus db 0
+c12RectLeftPat dw 0
+c12RectRightPat dw 0
+c12RectLeftX dw 0
+c12RectRightX dw 0

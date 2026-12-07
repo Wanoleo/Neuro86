@@ -23,6 +23,14 @@ g12_draw proc near
  mov al,7
  call c12_text
  jc g12_draw_bad
+ ; Clear the cap value area: the screen is not cleared between redraws.
+ mov cx,549
+ mov dx,68
+ mov bx,44
+ mov bp,16
+ xor al,al
+ call c12_rect
+ jc g12_draw_bad
  mov ax,choiceLimit
  mov cx,552
  mov dx,72
@@ -516,7 +524,7 @@ g12_draw_message:
  call c12_text
  jc g12_draw_bad
 g12_draw_done:
- clc
+ call g12_edit_draw
  ret
 g12_draw_bad:
  stc

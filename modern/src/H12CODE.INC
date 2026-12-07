@@ -161,64 +161,10 @@ h12_bad:
  ret
 h12_draw endp
 h12_run proc near
+ mov d12Repaint,0
  call h12_draw
  jc h12_run_bad
- ; Same back-control geometry and release behavior as analytics.
- cmp d12Mouse,0
- je h12_wait
- mov ax,1
- int 33h
-h12_wait:
- mov ah,1
- int 16h
- jnz h12_key
- cmp d12Mouse,0
- je h12_wait
- mov ax,3
- int 33h
- test bx,1
- jz h12_wait
- call d12_nav_click
- jc h12_sidebar_return
- call a12_hit
- jnc h12_release_ignore
-h12_release_exit:
- mov ax,3
- int 33h
- test bx,1
- jnz h12_release_exit
- mov ax,2
- int 33h
- mov al,27
- clc
- ret
-h12_release_ignore:
- mov ax,3
- int 33h
- test bx,1
- jnz h12_release_ignore
- jmp h12_wait
-h12_key:
- cmp d12Mouse,0
- je h12_key_read
- mov ax,2
- int 33h
-h12_key_read:
- xor ah,ah
- int 16h
- cmp al,27
- je h12_exit
- cmp d12Mouse,0
- je h12_wait
- mov ax,1
- int 33h
- jmp h12_wait
-h12_exit:
- clc
- ret
-h12_sidebar_return:
- clc
- ret
+ jmp a12_wait_entry
 h12_run_bad:
  stc
  ret

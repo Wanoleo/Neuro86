@@ -6,6 +6,8 @@ Neuro86 is an offline graphical machine learning laboratory written in Intel 808
 
 The supported way to run Neuro86 is the packaged launcher. Extract the academic package to a writable folder, install DOSBox Staging 0.83.0 (the tested version), and double-click `RUN_NEURO86.bat`. The launcher mounts `dist` as D: and runs `RUNAPP.BAT`, which starts `NEURO86 Y`: the Mode 12h dashboard. Set `DOSBOX_EXE` if DOSBox is not in its default location. Source of the packaged launcher: `modern/RUN_NEURO86.bat`, `modern/RUNAPP.BAT`, `modern/NEURO86.CONF`; packaging script `tests/makepackage.ps1`.
 
+Using the Mode 12h interface: arrows and Enter, or a mouse click, open a card; Esc goes back. In Gate Lab, press E or click a value to type W1, W2, Bias (−999..999) or the epoch cap (1..100). Tab moves between fields, Enter applies and Esc cancels; Train and Step then continue from the typed values. In the 2D classifier, E or a click on X/Y edits the test point (−8..8). While training runs, Esc stops it after the current epoch, and other keys are ignored. Full control list: evidence/repair04/CONTROL_INVENTORY.md.
+
 From a DOS prompt in the folder that holds NEURO86.EXE, `NEURO86 Y` opens the same Mode 12h interface. The argument letter must be upper case: `NEURO86 y` is not recognised and opens the legacy dashboard.
 
 ### Direct executable (legacy behaviour)

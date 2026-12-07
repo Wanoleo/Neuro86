@@ -88,6 +88,7 @@ q12_bad:
  ret
 q12_draw endp
 q12_run proc near
+ mov d12Repaint,0
  call q12_draw
  jc q12_run_bad
  jmp a12_wait_entry

@@ -185,6 +185,14 @@ d12_card_bad:
 d12_draw_card endp
  ; Shared shell for dashboard and migrated module screens.
 d12_shell proc near
+; d12Repaint=1: an interaction on the same screen. The shell (header,
+; rail, footer, titles) is unchanged, so it is not cleared or redrawn;
+; the caller repaints only its own panels. Modals set d12Repaint=0.
+ cmp d12Repaint,1
+ jne d12_shell_full
+ clc
+ ret
+d12_shell_full:
  mov ax,0
  mov bx,640
  xor cx,cx

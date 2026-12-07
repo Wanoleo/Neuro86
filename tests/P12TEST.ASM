@@ -228,48 +228,91 @@ endif
  cmp al,'?'
  jne test_bad
  ; Editing uses a draft; invalid input cannot commit and Esc cancels.
+ ; Keys carry their scan codes (AH) as BIOS delivers them.
+ xor bx,bx
  call p12_edit_begin
- mov al,'-'
+ mov ax,0c2dh
  call p12_edit_event
- mov al,'8'
+ mov ax,0938h
  call p12_edit_event
+ ; The typed draft is what the field shows, before any commit.
+ cmp word ptr edBuf,'8-'
+ jne test_bad
  cmp byte ptr coordPair,0
  jne test_bad
- mov al,9
+ mov ax,0f09h
  call p12_edit_event
- mov al,'8'
+ cmp p12EditField,1
+ jne test_bad
+ mov ax,0938h
  call p12_edit_event
- mov al,13
+ mov ax,1c0dh
  call p12_edit_event
+ cmp p12EditMode,0
+ jne test_bad
  cmp byte ptr coordPair,-8
  jne test_bad
  cmp byte ptr coordPair+1,8
  jne test_bad
+ ; 9 is outside -8..8: Enter reports the range and keeps editing.
+ xor bx,bx
  call p12_edit_begin
- mov al,'9'
+ mov ax,0a39h
  call p12_edit_event
- mov al,13
+ mov ax,1c0dh
  call p12_edit_event
  cmp p12EditMode,1
  jne test_bad
+ cmp edErr,2
+ jne test_bad
  cmp byte ptr coordPair,-8
  jne test_bad
- mov al,8
+ ; Backspace edits; 34 is shown, then rejected on Enter.
+ mov ax,0e08h
  call p12_edit_event
- mov al,'3'
+ mov ax,0433h
  call p12_edit_event
- mov al,'4'
+ mov ax,0534h
  call p12_edit_event
- cmp p12Error,1
+ cmp word ptr edBuf,'43'
+ jne test_bad
+ mov ax,1c0dh
+ call p12_edit_event
+ cmp edErr,2
+ jne test_bad
+ cmp p12EditMode,1
  jne test_bad
  call p12_draw
  jc test_bad
  mov shot,'E'
  call save_frame
  jc test_bad
- mov al,27
+ mov ax,011bh
  call p12_edit_event
+ cmp p12EditMode,0
+ jne test_bad
  cmp byte ptr coordPair,-8
+ jne test_bad
+ cmp byte ptr coordPair+1,8
+ jne test_bad
+ ; Empty field: Enter asks for a number. Zero is accepted.
+ xor bx,bx
+ call p12_edit_begin
+ mov ax,0e08h
+ call p12_edit_event
+ mov ax,0e08h
+ call p12_edit_event
+ mov ax,1c0dh
+ call p12_edit_event
+ cmp edErr,1
+ jne test_bad
+ mov ax,0b30h
+ call p12_edit_event
+ mov ax,1c0dh
+ call p12_edit_event
+ cmp p12EditMode,0
+ jne test_bad
+ cmp byte ptr coordPair,0
  jne test_bad
  cmp byte ptr coordPair+1,8
  jne test_bad

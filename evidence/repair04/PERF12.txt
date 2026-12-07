@@ -1,0 +1,13 @@
+PERF12 (tests/PERF12.ASM, diagnostic, not part of the regression): emulated time
+via INT 21h 2Ch, DOSBox Staging 0.83.0, packaging/NEURO86.CONF (20000 cycles).
+Centiseconds for 5 calls each. DA dashboard full repaint, GG gate, PP 2D,
+DD digit studio; DT digit training to convergence, GT gate AND training,
+PT 2D training (below timer resolution). Timer resolution ~5.5 cs.
+
+                 DA   GG   PP   DD   DT   GT   PT
+candidate 03    126  137  121  182  104   22    0   (source of 0796EB3E..., rebuilt)
+candidate 04     33   33   32   44   83    5    0   (source of 9A11D718..., idle host)
+
+A full repaint now takes 64-88 ms instead of 242-364 ms. Interactions on the
+same screen do not repaint the whole screen any more (shell skipped; cells or
+fields only where possible), so they cost less than these figures.

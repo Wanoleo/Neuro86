@@ -1,6 +1,7 @@
 ; 2D linear classification interactive Mode 12h loop.
 p12_do_train proc near
  mov p12Error,0
+ mov uiCancel,0
  call points
  jc p12_tr_err
  mov p12Ready,1
@@ -24,33 +25,10 @@ p12_do_reset proc near
  ret
 p12_do_reset endp
 
-p12_apply_edit proc near
- mov al,p12EditMag
- cmp al,8
- ja p12_apply_bad
- cmp p12EditSign,0
- je p12_apply_pos
- neg al
-p12_apply_pos:
- xor bx,bx
- mov bl,p12EditField
- mov coordPair[bx],al
- mov p12Ready,1
- mov p12Error,0
- clc
- ret
-p12_apply_bad:
- mov p12Error,1
- stc
- ret
-p12_apply_edit endp
+
 
 p12_table_modal proc near
- cmp p12Mouse,0
- je p12_tbl_show
- mov ax,2
- int 33h
-p12_tbl_show:
+ mov d12Repaint,0
  call p12_table_draw
  jc p12_tbl_err
 p12_tbl_wait:
@@ -118,52 +96,33 @@ p12_run proc near
  mov p12Error,0
  mov p12EditMode,0
  mov p12Focus,0
+ mov d12Repaint,0
 g_p12_redraw:
- cmp p12Mouse,0
- je p12_draw_now
- mov ax,2
- int 33h
-p12_draw_now:
  call p12_draw
  jc p12_run_bad
- cmp p12Mouse,0
- je p12_poll
- mov ax,1
- int 33h
+ mov d12Repaint,1
 p12_poll:
- mov ah,1
- int 16h
- jnz p12_keyboard
- cmp p12Mouse,0
- je p12_poll
- mov ax,3
- int 33h
- test bx,1
- jnz p12_mouse_press
- mov p12Held,0
- jmp p12_poll
-p12_mouse_press:
- cmp p12Held,0
- jne p12_poll
- mov p12Held,1
- call d12_nav_click
+ call ui_wait
+ cmp uiType,2
+ je p12_click
+ cmp p12EditMode,1
+ je p12_edit_key
+ jmp p12_keyboard
+p12_click:
+ cmp p12EditMode,1
+ jne p12_click_normal
+ call p12_edit_click
+ jmp p12_edit_refresh
+p12_click_normal:
+ call d12_nav_hit
  jc p12_ret_key
+ call p12_input_hit
+ jnc p12_click_controls
+ call p12_edit_begin
+ jmp g_p12_redraw
+p12_click_controls:
  call p12_hit_test
  jnc p12_poll
- push ax
- push bx
- push cx
- push dx
-p12_wait_rel:
- mov ax,3
- int 33h
- test bx,1
- jnz p12_wait_rel
- mov p12Held,0
- pop dx
- pop cx
- pop bx
- pop ax
  cmp al,'E'
  je p12_exit_dash
  cmp al,'P'
@@ -222,15 +181,6 @@ p12_pick_btn:
  je p12_act_table
  jmp p12_act_reset
 p12_keyboard:
- cmp p12Mouse,0
- je p12_read_key
- mov ax,2
- int 33h
-p12_read_key:
- xor ah,ah
- int 16h
- cmp p12EditMode,1
- je p12_edit_key
  cmp al,27
  je p12_exit_dash
  cmp al,13
@@ -252,43 +202,46 @@ p12_read_key:
  je p12_act_reset
  cmp al,'?'
  je p12_ret_key
- jmp p12_poll_resume
+ jmp p12_poll
 p12_step_left:
  cmp coordPair,-8
- jle p12_poll_resume
+ jle p12_poll
  dec coordPair
  mov p12Ready,1
  jmp g_p12_redraw
 p12_step_right:
  cmp coordPair,8
- jge p12_poll_resume
+ jge p12_poll
  inc coordPair
  mov p12Ready,1
  jmp g_p12_redraw
 p12_step_up:
  cmp coordPair+1,8
- jge p12_poll_resume
+ jge p12_poll
  inc coordPair+1
  mov p12Ready,1
  jmp g_p12_redraw
 p12_step_down:
  cmp coordPair+1,-8
- jle p12_poll_resume
+ jle p12_poll
  dec coordPair+1
  mov p12Ready,1
  jmp g_p12_redraw
 p12_act_train:
  mov p12Focus,0
  call p12_do_train
+ call ui_settle
  jmp g_p12_redraw
 p12_act_edit:
  mov p12Focus,1
+ xor bx,bx
  call p12_edit_begin
  jmp g_p12_redraw
 p12_act_table:
  mov p12Focus,2
  call p12_table_modal
  jc p12_run_bad
+ mov d12Repaint,0
  jmp g_p12_redraw
 p12_act_reset:
  mov p12Focus,3
@@ -296,111 +249,150 @@ p12_act_reset:
  jmp g_p12_redraw
 p12_edit_key:
  call p12_edit_event
- jmp g_p12_redraw
-p12_poll_resume:
- cmp p12Mouse,0
- je p12_poll
- mov ax,1
- int 33h
+p12_edit_refresh:
+ ; AL=1: a field was stored or the edit ended (marker/plot may move).
+ cmp al,1
+ je g_p12_redraw
+ call p12_draw_input
+ jc p12_run_bad
  jmp p12_poll
 p12_exit_dash:
  mov al,27
 p12_ret_key:
+ mov d12Repaint,0
  clc
  ret
 p12_run_bad:
+ mov d12Repaint,0
  stc
  ret
 p12_run endp
 
-; Draft both fields until Enter; Esc cancels without mutating active coordinates.
-p12_edit_begin proc near
- mov p12EditMode,1
- mov p12EditField,0
- mov p12Error,0
+; X/Y editor on the shared numeric field editor. Drafts start from the
+; active coordinates; Enter (or a click outside the fields) applies both,
+; Esc cancels without changing the active coordinates.
+; CX,DX -> CF=1 and BX=field (0 X, 1 Y) on an input field row.
+p12_input_hit proc near
+ cmp cx,452
+ jb p12_ih_no
+ cmp cx,620
+ jae p12_ih_no
+ cmp dx,236
+ jb p12_ih_no
+ cmp dx,280
+ jae p12_ih_no
  xor bx,bx
-p12_edit_init:
- mov al,coordPair[bx]
- mov p12Draft[bx],al
- mov p12DraftSign[bx],0
- test al,80h
- jz p12_edit_init_mag
- neg al
- mov p12DraftSign[bx],1
-p12_edit_init_mag:
- mov p12DraftMag[bx],al
- mov p12DraftCount[bx],0
+ cmp dx,258
+ jb p12_ih_yes
  inc bx
- cmp bx,2
- jb p12_edit_init
+p12_ih_yes:
+ stc
+ ret
+p12_ih_no:
+ clc
+ ret
+p12_input_hit endp
+
+; BX = first field to edit.
+p12_edit_begin proc near
+ mov ax,word ptr coordPair
+ mov word ptr p12Draft,ax
+ mov p12EditMode,1
+ mov p12Error,0
+ call p12_edit_select
  ret
 p12_edit_begin endp
-; AL=key. Invalid or repeated digits require Backspace before commit.
-p12_edit_event proc near
- cmp al,27
- je p12_event_cancel
- cmp al,9
- je p12_event_tab
- cmp al,8
- je p12_event_clear
- cmp al,13
- je p12_event_commit
- cmp al,'-'
- je p12_event_sign
- cmp al,'0'
- jb p12_event_invalid
- cmp al,'8'
- ja p12_event_invalid
- xor bx,bx
- mov bl,p12EditField
- cmp p12DraftCount[bx],0
- jne p12_event_invalid
- sub al,'0'
- mov p12DraftMag[bx],al
- mov p12DraftCount[bx],1
- mov p12Error,0
- jmp p12_event_update
-p12_event_sign:
- cmp p12Error,0
- jne p12_event_done
- xor bx,bx
- mov bl,p12EditField
- xor p12DraftSign[bx],1
- jmp p12_event_update
-p12_event_clear:
- xor bx,bx
- mov bl,p12EditField
- mov p12DraftMag[bx],0
- mov p12DraftSign[bx],0
- mov p12DraftCount[bx],0
- mov p12Error,0
-p12_event_update:
- mov al,p12DraftMag[bx]
- cmp p12DraftSign[bx],0
- je p12_event_store
- neg al
-p12_event_store:
- mov p12Draft[bx],al
-p12_event_done:
+
+p12_edit_select proc near
+ mov p12EditField,bl
+ mov edMin,-8
+ mov edMax,8
+ xor bh,bh
+ mov al,p12Draft[bx]
+ cbw
+ call ed_load
  ret
-p12_event_tab:
- cmp p12Error,0
- jne p12_event_done
- xor p12EditField,1
+p12_edit_select endp
+
+; Store the active field into its draft. CF=1 if invalid (edErr set).
+p12_edit_store proc near
+ call ed_parse
+ jc p12_store_bad
+ xor bx,bx
+ mov bl,p12EditField
+ mov p12Draft[bx],al
+ clc
+p12_store_bad:
+ ret
+p12_edit_store endp
+
+; AX = key while editing. Returns AL=1 when the whole screen should be
+; redrawn (field stored, applied or cancelled), else AL=0.
+p12_edit_event proc near
+ call ed_key
+ cmp al,4
+ je p12_event_cancel
+ cmp al,3
+ je p12_event_commit
+ cmp al,1
+ je p12_event_other
+ cmp al,2
+ je p12_event_other
+ xor al,al
+ ret
+p12_event_other:
+ call p12_edit_store
+ jc p12_event_stay
+ xor bx,bx
+ mov bl,p12EditField
+ xor bl,1
+ call p12_edit_select
+ mov al,1
  ret
 p12_event_commit:
- cmp p12Error,0
- jne p12_event_done
+ call p12_edit_store
+ jc p12_event_stay
+ call p12_edit_apply
+ mov al,1
+ ret
+p12_event_cancel:
+ mov p12EditMode,0
+ mov edErr,0
+ mov al,1
+ ret
+p12_event_stay:
+ xor al,al
+ ret
+p12_edit_event endp
+
+; Click while editing: a field row moves the focus (after the current
+; field validates); elsewhere applies. Returns AL like p12_edit_event.
+p12_edit_click proc near
+ call p12_input_hit
+ jnc p12_ec_apply
+ push bx
+ call p12_edit_store
+ pop bx
+ jc p12_ec_stay
+ call p12_edit_select
+ mov al,1
+ ret
+p12_ec_apply:
+ call p12_edit_store
+ jc p12_ec_stay
+ call p12_edit_apply
+ mov al,1
+ ret
+p12_ec_stay:
+ xor al,al
+ ret
+p12_edit_click endp
+
+p12_edit_apply proc near
  mov ax,word ptr p12Draft
  mov word ptr coordPair,ax
  mov p12Ready,1
  mov p12EditMode,0
- ret
-p12_event_cancel:
- mov p12EditMode,0
  mov p12Error,0
  ret
-p12_event_invalid:
- mov p12Error,1
- ret
-p12_edit_event endp
+p12_edit_apply endp

@@ -55,3 +55,21 @@ g12TruthCols db 'X1       X2       Target       Prediction',0
 g12XorNote db 'XOR is not linearly separable.',0
 g12TruthBack db 'Esc returns to Gate Lab',0
 g12ButtonKeys db 13,'s','r','v'
+; Parameter editor: W1, W2, Bias (-999..999) and the epoch cap (1..100).
+g12Edit db 0
+g12EdField dw 0
+g12Draft dw 4 dup(0)
+g12FieldX dw 187,281,391,549
+g12FieldY dw 389,389,389,68
+g12FieldW dw 58,58,58,44
+g12FieldH dw 20,20,20,16
+g12FieldStyle dw 2,2,2,1
+g12FieldMin dw -999,-999,-999,1
+g12FieldMax dw 999,999,999,100
+g12HitX0 dw 152,248,342,470
+g12HitX1 dw 246,340,450,600
+g12HitY0 dw 386,386,386,64
+g12HitY1 dw 412,412,412,88
+g12EditHint db 'Type value  Enter apply  Tab next  Esc cancel',0
+g12EditHint2 db 'W1 W2 Bias -999..999, Cap 1..100. Step continues.',0
+g12Manual db 'Manual',0

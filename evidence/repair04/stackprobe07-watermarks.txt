@@ -1,0 +1,32 @@
+﻿process   observed  static-app  static-at-INT  observed-minus-app
+NEURO86T        38          90             78                 -52
+NEURO86D        40          90             78                 -50
+NEURO86V        40          90             78                 -50
+NEURO86G        46          90             78                 -44
+NEURO86         40          90             78                 -50
+NEURO86S        36          90             78                 -54
+NEURO86Q        46          90             78                 -44
+NEURO86Z        60          90             78                 -30
+NEURO86X        84          90             78                  -6
+P12TEST         80          80             62                   0
+DG12TEST        86          86             74                   0
+A12TEST         66          84             72                 -18
+H12TEST         74          84             72                 -10
+I12TEST         64          84             72                 -20
+F12TEST         82          84             72                  -2
+Q12TEST         62          62             44                   0
+G12RES          86          86             74                   0
+NAV12           84          90            110                  -6
+J12TEST         94          90            110                   4
+EDIT12          94          90            110                   4
+STORE12S        82          84            104                  -2
+STORE12L        82          84            104                  -2
+STORE12B        82          84            104                  -2
+DRAW12          90          90            110                   0
+GFXB12          80          86             74                  -6
+MOUSE12         96          90             86                   6
+DASH12          56          50             32                   6
+INTER12        110          94            114                  16
+47 DOS processes; maximum observed 110 of 1024 bytes; observed headroom 914 bytes
+largest observed excess over proven application depth: 16 bytes (interrupt/BIOS/DOS/emulator frames)
+PASS: every expected process reported a watermark within its static bound plus 64-byte interrupt allowance

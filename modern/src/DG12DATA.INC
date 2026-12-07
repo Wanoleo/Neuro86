@@ -44,3 +44,7 @@ dg12WgtBiasLbl db 'Bias:',0
 
 dg12Training db 'Training epoch:',0
 dg12PrevMist db 'Previous mistakes:',0
+dg12DoneMsg db 'Trained, epochs:',0
+dg12StopMsg db 'Stopped (Esc), epochs:',0
+dg12PartMsg db 'Partial model; T retrains',0
+dg12EscStops db 'Esc stops',0

@@ -204,6 +204,10 @@ dt_epoch:
     je digit_progress_done
     mov ax,dEpoch
     call progress_count
+    ; Mode 12h: Esc stops before this epoch; the model is the result of
+    ; the epochs already completed (none: no model).
+    cmp uiCancel,1
+    je dt_cancel
 digit_progress_done:
     mov dMist,0
     mov dRec,offset trainDigits
@@ -255,6 +259,14 @@ dt_next:
     jb dt_epoch
     mov dx,offset capMsg
     jmp dt_status
+dt_cancel:
+    dec dEpoch
+    jz dt_cancel_empty
+    mov dx,offset capMsg
+    jmp dt_status
+dt_cancel_empty:
+    clc
+    ret
 dt_ready:
     mov dx,offset convMsg
 dt_status:

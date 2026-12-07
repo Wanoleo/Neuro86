@@ -65,48 +65,116 @@ STKSIZE equ 400h
 STKTAG equ <'MOUSE12 '>
 include STKPROBE.INC
 endif
-; Test-only INT 33h stand-in.  Function 0 reports an installed two-button
-; driver, function 3 returns the next scripted (x,y,buttons) state and every
-; other function is a no-op.  Each click is one pressed and one released
-; state, so the application's real press, hit-test and wait-for-release code
-; runs.  An extra status request after the script sets mOverrun and queues
-; Esc,Esc,Enter so a defective journey terminates and fails.
+; Test-only INT 33h stand-in modelling the driver functions the program
+; uses. Function 0 reports a two-button driver and hides the pointer
+; (hide counter -1); 1/2 show/hide with the driver's counter semantics;
+; 5 (button press information) delivers the next scripted press; 3
+; (status) consumes held/release entries while the button is down.
+; Script entries are (x,y,b): b=1 press (or still held while down),
+; b=0 release, b=3 a fast click pressed and released between two polls,
+; which a status-polling program would miss.
+; Every function-5 poll from ui_wait is an idle wait: the pointer must be
+; visible then (mHiddenWait counts violations). An extra poll after the
+; script sets mOverrun and queues Esc,Esc,Enter so a defective journey
+; terminates and fails.
 mOldOff dw 0
 mOldSeg dw 0
 mIndex dw 0
 mOverrun db 0
+mHide dw 0
+mDown db 0
+mHiddenWait dw 0
+mPolls dw 0
 mScript label word
  dw 200,190,1, 200,190,0 ; dashboard Gate card
  dw 150,350,1, 150,350,0 ; gate Train button
- dw 170,180,1, 170,180,0 ; gate X1 node
- dw 170,250,1, 170,250,0 ; gate X2 node
- dw 170,250,1, 170,250,0 ; gate X2 node repeat
+ dw 170,180,3 ; gate X1 node, fast click
+ dw 170,250,1, 170,250,1, 170,250,1, 170,250,1, 170,250,0 ; X2, held
+ dw 170,250,3 ; gate X2 node repeat, fast click
  dw 600,10,1, 600,10,0 ; gate header Back
  dw 200,280,1, 200,280,0 ; dashboard Digit card
  dw 400,400,1, 400,400,0 ; digit Train button
- dw 170,125,1, 170,125,0 ; digit cell 0
+ dw 170,125,3 ; digit cell 0, fast click
  dw 210,125,1, 210,125,0 ; digit cell 1
- dw 210,125,1, 210,125,0 ; digit cell 1 repeat
+ dw 210,125,1, 210,125,1, 210,125,1, 210,125,0 ; digit cell 1 repeat, held
  dw 150,400,1, 150,400,0 ; digit Predict button
  dw 40,175,1, 40,175,0 ; sidebar 05 Learning
  dw 600,10,1, 600,10,0 ; analytics header Back
  dw 40,430,1, 40,430,0 ; dashboard Exit
  dw 400,250,1, 400,250,0 ; exit dialog No
- dw 40,430,1, 40,430,0 ; dashboard Exit again
+ dw 40,430,3 ; dashboard Exit again, fast click
  dw 250,250,1, 250,250,0 ; exit dialog Yes
 mScriptEnd label word
 
 mhook proc far
  or ax,ax
  jnz mh_not_reset
+ mov cs:mHide,-1
+ mov cs:mDown,0
  mov ax,0ffffh
  mov bx,2
  iret
 mh_not_reset:
+ cmp ax,1
+ jne mh_not_show
+ cmp cs:mHide,0
+ jge mh_ret
+ inc cs:mHide
+ iret
+mh_not_show:
+ cmp ax,2
+ jne mh_not_hide
+ dec cs:mHide
+ iret
+mh_not_hide:
  cmp ax,3
  je mh_status
+ cmp ax,5
+ je mh_press
+mh_ret:
  iret
 mh_status:
+ ; While down, the next held (1) or release (0) entry is consumed.
+ xor bx,bx
+ cmp cs:mDown,0
+ je mh_status_done
+ push si
+ mov si,cs:mIndex
+ cmp si,offset mScriptEnd-offset mScript
+ jae mh_status_release
+ mov cx,cs:mScript[si]
+ mov dx,cs:mScript[si+2]
+ mov bx,cs:mScript[si+4]
+ cmp bx,1
+ ja mh_status_release
+ add si,6
+ mov cs:mIndex,si
+ mov cs:mDown,bl
+ pop si
+ iret
+mh_status_release:
+ mov cs:mDown,0
+ xor bx,bx
+ pop si
+mh_status_done:
+ iret
+mh_press:
+ ; Only the idle poll in ui_wait is a person's next click; a flush
+ ; elsewhere (after training) sees no new press.
+ push bp
+ mov bp,sp
+ cmp word ptr [bp+2],offset ui_wait_mouse_polled
+ pop bp
+ je mh_idle_press
+ xor bx,bx
+ xor ax,ax
+ iret
+mh_idle_press:
+ inc cs:mPolls
+ cmp cs:mHide,0
+ je mh_visible
+ inc cs:mHiddenWait
+mh_visible:
  push si
  mov si,cs:mIndex
  cmp si,offset mScriptEnd-offset mScript
@@ -114,13 +182,29 @@ mh_status:
  mov cx,cs:mScript[si]
  mov dx,cs:mScript[si+2]
  mov bx,cs:mScript[si+4]
+ or bx,bx
+ jz mh_no_press
  add si,6
  mov cs:mIndex,si
+ mov cs:mDown,0
+ cmp bx,3
+ je mh_one_press
+ mov cs:mDown,1
+mh_one_press:
+ mov bx,1
+ xor ax,ax
+ mov al,cs:mDown
+ pop si
+ iret
+mh_no_press:
+ xor bx,bx
+ xor ax,ax
  pop si
  iret
 mh_over:
  pop si
  xor bx,bx
+ xor ax,ax
  xor cx,cx
  xor dx,dx
  cmp cs:mOverrun,0
@@ -185,6 +269,11 @@ endif
  jne test_bad
  cmp cs:mIndex,offset mScriptEnd-offset mScript
  jne test_bad
+ ; The pointer was visible at every wait for input and is hidden again.
+ cmp cs:mHiddenWait,0
+ jne test_bad
+ cmp cs:mPolls,0
+ je test_bad
  cmp d12Mouse,1
  jne test_bad
  ; Gate Lab by mouse: AND trained to the independent (2,1,-3) at epoch 6;

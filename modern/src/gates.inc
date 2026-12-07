@@ -64,7 +64,10 @@ validate_gate_row:
     cmp loaded,0
     jne train_reset_state
     cmp epoch,0
-    je train_reset_state
+    jne train_resume
+    cmp manualStart,1
+    jne train_reset_state
+train_resume:
     cmp miss,0
     je train_done
     mov ax,epoch
@@ -72,6 +75,7 @@ validate_gate_row:
     jae train_done
     jmp train_epoch
 train_reset_state:
+    mov manualStart,0
     mov lastUpdateValid,0
     mov valid,0
     mov histCount,0
@@ -162,6 +166,8 @@ train_next:
     je gate_progress_done
     mov ax,epoch
     call progress_count
+    cmp uiCancel,1
+    je train_done
 gate_progress_done:
     cmp stepMode,0
     jne train_done

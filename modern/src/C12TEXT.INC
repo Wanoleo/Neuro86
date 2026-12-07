@@ -32,6 +32,7 @@ c12_text proc near
  mov c12FontWidth,5
  mov c12FontRows,7
  mov c12FontAdvance,6
+ mov c12TextMask,0f8h
  cmp bl,0
  je c12_text_validate
  cmp bl,1
@@ -40,6 +41,7 @@ c12_text proc near
  mov c12FontWidth,6
  mov c12FontRows,8
  mov c12FontAdvance,7
+ mov c12TextMask,0fch
  jmp c12_text_validate
 c12_text_style2:
  cmp bl,2
@@ -48,6 +50,7 @@ c12_text_style2:
  mov c12FontWidth,8
  mov c12FontRows,8
  mov c12FontAdvance,9
+ mov c12TextMask,0ffh
  jmp c12_text_validate
 c12_text_style3:
  mov c12TextScale,2
@@ -79,6 +82,8 @@ c12_text_valid:
  jnz c12_text_exit
  mov c12TextWidth,ax
  call c12_text_save_vga
+ mov al,c12TextColor
+ call c12_planar_setup
  mov si,c12TextStart
 c12_text_char:
  cmp c12TextCount,0
@@ -95,51 +100,46 @@ c12_text_char:
  mov c12GlyphPtr,ax
  mov c12TextRow,0
 c12_text_row:
+ ; One glyph row at a time: the row's lit columns become a 16-bit
+ ; left-aligned pattern (each column doubled at scale 2) and are written
+ ; with one bit-mask per VGA byte. Pixels are identical to per-pixel output.
  mov si,c12GlyphPtr
  mov al,[si]
- mov c12GlyphBits,al
  inc c12GlyphPtr
- mov c12TextCol,0
-c12_text_col:
- mov ah,80h
- mov cx,c12TextCol
- shr ah,cl
- test c12GlyphBits,ah
- jz c12_text_skip
- mov ax,c12TextCol
- mul c12TextScale
- add ax,c12TextX
- mov cx,ax
+ and al,c12TextMask
+ jz c12_text_row_next
+ cmp c12TextScale,2
+ je c12_text_double
+ mov ah,al
+ xor al,al
+ jmp c12_text_draw_row
+c12_text_double:
+ mov bl,al
+ xor ax,ax
+ mov cx,8
+c12_text_dbl:
+ shl ax,1
+ shl ax,1
+ test bl,80h
+ jz c12_text_dbl_next
+ or ax,3
+c12_text_dbl_next:
+ shl bl,1
+ loop c12_text_dbl
+c12_text_draw_row:
+ mov bx,ax
  mov ax,c12TextRow
  mul c12TextScale
  add ax,c12TextY
  mov dx,ax
- cmp cx,640
- jae c12_text_skip
- cmp dx,480
- jae c12_text_skip
- call c12_text_pixel
+ mov cx,c12TextX
+ mov ax,bx
+ call c12_text_span
  cmp c12TextScale,2
- jne c12_text_skip
- inc cx
- cmp cx,640
- jae c12_text_right_done
- call c12_text_pixel
-c12_text_right_done:
- dec cx
+ jne c12_text_row_next
  inc dx
- cmp dx,480
- jae c12_text_skip
- call c12_text_pixel
- inc cx
- cmp cx,640
- jae c12_text_skip
- call c12_text_pixel
-c12_text_skip:
- inc c12TextCol
- mov ax,c12FontWidth
- cmp c12TextCol,ax
- jb c12_text_col
+ call c12_text_span
+c12_text_row_next:
  inc c12TextRow
  mov ax,c12FontRows
  cmp c12TextRow,ax
@@ -172,7 +172,7 @@ c12_text_bad:
  stc
  ret
 c12_text endp
-; BIOS pixel plotting can alter sequencer and graphics-controller registers.
+; Pixel plotting changes sequencer and graphics-controller registers.
 c12_text_save_vga proc near
  mov dx,3c4h
  in al,dx
@@ -252,29 +252,165 @@ c12_text_restore_vga proc near
  out dx,al
  ret
 c12_text_restore_vga endp
-; Internal BIOS pixel helper: preserve all renderer state, DS and ES.
+; Internal pixel helper: CX=x (0..639), DX=y (0..479), colour c12TextColor.
+; Writes one pixel directly to planar VGA memory with the set/reset unit
+; (write mode 0, all planes, bit mask = the pixel). The result is identical
+; to BIOS INT 10h AH=0Ch without XOR. Every caller saves the VGA registers
+; with c12_text_save_vga first and restores them afterwards.
+; Preserves all registers, DS and ES.
 c12_text_pixel proc near
  push ax
  push bx
  push cx
  push dx
- push si
  push di
- push bp
- push ds
  push es
- mov al,c12TextColor
- mov ah,0ch
- xor bh,bh
- int 10h
+ mov ax,dx
+ mov bx,80
+ mul bx
+ mov di,cx
+ shr di,1
+ shr di,1
+ shr di,1
+ add di,ax
+ and cl,7
+ mov bl,80h
+ shr bl,cl
+ mov dx,3c4h
+ mov ax,0f02h
+ out dx,ax
+ mov dx,3ceh
+ mov ah,c12TextColor
+ xor al,al
+ out dx,ax
+ mov ax,0f01h
+ out dx,ax
+ mov ax,0003h
+ out dx,ax
+ mov ax,0005h
+ out dx,ax
+ mov ah,bl
+ mov al,8
+ out dx,ax
+ mov ax,0a000h
+ mov es,ax
+ mov al,es:[di]
+ mov es:[di],al
  pop es
- pop ds
- pop bp
  pop di
- pop si
  pop dx
  pop cx
  pop bx
  pop ax
  ret
 c12_text_pixel endp
+; AL=colour. Prepares planar writes after c12_text_save_vga: all planes
+; enabled, write mode 0, no rotate/logic, set/reset = colour on all planes.
+; Preserves all registers.
+c12_planar_setup proc near
+ push ax
+ push dx
+ mov ah,al
+ mov dx,3c4h
+ mov al,2
+ push ax
+ mov ax,0f02h
+ out dx,ax
+ pop ax
+ mov dx,3ceh
+ xor al,al
+ out dx,ax
+ mov ax,0f01h
+ out dx,ax
+ mov ax,0003h
+ out dx,ax
+ mov ax,0005h
+ out dx,ax
+ pop dx
+ pop ax
+ ret
+c12_planar_setup endp
+; AX=16-pixel pattern (bit 15 = leftmost pixel), CX=x, DX=y. Writes the
+; set pixels in the colour prepared by c12_planar_setup. Rows y>=480 and
+; bytes at x>=640 are skipped. Preserves all registers, DS and ES.
+c12_text_span proc near
+ push ax
+ push bx
+ push cx
+ push dx
+ push di
+ push es
+ cmp dx,480
+ jae c12_span_done
+ cmp cx,640
+ jae c12_span_done
+ mov c12SpanBits,ax
+ mov ax,dx
+ mov bx,80
+ mul bx
+ mov di,cx
+ shr di,1
+ shr di,1
+ shr di,1
+ add di,ax
+ mov bx,cx
+ shr bx,1
+ shr bx,1
+ shr bx,1
+ mov ax,c12SpanBits
+ xor dl,dl
+ and cl,7
+ jz c12_span_ready
+c12_span_shift:
+ shr ax,1
+ rcr dl,1
+ dec cl
+ jnz c12_span_shift
+c12_span_ready:
+ mov c12SpanBits,ax
+ mov c12SpanLast,dl
+ mov ax,0a000h
+ mov es,ax
+ mov dx,3ceh
+ mov ah,byte ptr c12SpanBits+1
+ or ah,ah
+ jz c12_span_second
+ mov al,8
+ out dx,ax
+ mov al,es:[di]
+ mov es:[di],al
+c12_span_second:
+ inc di
+ inc bx
+ cmp bx,80
+ jae c12_span_done
+ mov ah,byte ptr c12SpanBits
+ or ah,ah
+ jz c12_span_third
+ mov al,8
+ mov dx,3ceh
+ out dx,ax
+ mov al,es:[di]
+ mov es:[di],al
+c12_span_third:
+ inc di
+ inc bx
+ cmp bx,80
+ jae c12_span_done
+ mov ah,c12SpanLast
+ or ah,ah
+ jz c12_span_done
+ mov al,8
+ mov dx,3ceh
+ out dx,ax
+ mov al,es:[di]
+ mov es:[di],al
+c12_span_done:
+ pop es
+ pop di
+ pop dx
+ pop cx
+ pop bx
+ pop ax
+ ret
+c12_text_span endp

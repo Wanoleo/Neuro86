@@ -222,58 +222,25 @@ a12_miss:
  ret
 a12_hit endp
 a12_run proc near
+ mov d12Repaint,0
  call a12_draw
  jc a12_run_bad
 a12_wait_entry:
- cmp d12Mouse,0
- je a12_wait
- mov ax,1
- int 33h
-a12_wait:
- mov ah,1
- int 16h
- jnz a12_key
- cmp d12Mouse,0
- je a12_wait
- mov ax,3
- int 33h
- test bx,1
- jz a12_wait
- call d12_nav_click
+ ; Shared by analytics, heatmap, inspector and help: Esc or the header
+ ; Back control returns; a sidebar click returns its shortcut.
+ call ui_wait
+ cmp uiType,2
+ jne a12_key
+ call d12_nav_hit
  jc a12_sidebar_return
  call a12_hit
- jnc a12_release_ignored
-a12_release_exit:
- mov ax,3
- int 33h
- test bx,1
- jnz a12_release_exit
- mov ax,2
- int 33h
+ jnc a12_wait_entry
  mov al,27
  clc
  ret
-a12_release_ignored:
- mov ax,3
- int 33h
- test bx,1
- jnz a12_release_ignored
- jmp a12_wait
 a12_key:
- cmp d12Mouse,0
- je a12_key_read
- mov ax,2
- int 33h
-a12_key_read:
- xor ah,ah
- int 16h
  cmp al,27
- je a12_exit
- cmp d12Mouse,0
- je a12_wait
- mov ax,1
- int 33h
- jmp a12_wait
+ jne a12_wait_entry
 a12_exit:
  clc
  ret

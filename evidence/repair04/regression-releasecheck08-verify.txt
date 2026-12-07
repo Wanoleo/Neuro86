@@ -1,0 +1,124 @@
+﻿PASS clean: 0 findings, expected none
+PASS create_truncate: 1 findings, expected some
+PASS open_write: 1 findings, expected some
+PASS user_path: 1 findings, expected some
+PASS unchecked_cf: 1 findings, expected some
+PASS read_overflow: 1 findings, expected some
+PASS exec: 1 findings, expected some
+PASS pusha: 1 findings, expected some
+PASS name_write: 1 findings, expected some
+PASS bad_port: 1 findings, expected some
+PASS es_write: 1 findings, expected some
+PASS bad_int: 1 findings, expected some
+MAIN.ASM: 9837 instructions, 75 INT sites checked
+NOTE S5 read 23 bytes into filebuf (23 declared) at modelio.inc:30
+NOTE S5 write cx=filelength from offset filebuf at modelio.inc:220
+NOTE S3 reviewed: INT 21h/41h result ignored before failure label save_bad at modelio.inc:259
+NOTE S4 capture file 'CHART.RAW' at vpages.inc:190
+NOTE S4 capture file 'INSPECT.RAW' at vpages.inc:263
+NOTE S4 capture file 'GRID.RAW' at vpages.inc:489
+NOTE S4 capture file 'BLANK.RAW' at vpages.inc:494
+NOTE S4 capture file 'CLEAR.RAW' at vpages.inc:509
+NOTE S5 write cx=64000 from None at vga.inc:85
+NOTE S3 reviewed: INT 21h/3Eh result ignored before failure label capture_bad at vga.inc:97
+NOTE S4 capture file 'PLOT.RAW' at vga.inc:271
+NOTE S4 capture file 'HOME.RAW' at vga.inc:283
+NOTE S5 read 1 bytes into keybyte (1 declared) at menu.inc:44
+NOTE S4 capture file 'UI00.RAW' at desktop.inc:358
+NOTE S4 capture file 'PROGRESS.RAW' at desktop.inc:852
+NOTE S6 ds from BIOS font pointer at desktop.inc:1031
+PASS: S1-S9 (8086-only, interrupt/DOS allowlist, CF checks, fixed filenames, read bounds, segment loads, video writes, VGA ports, no self-modifying code)
+PASS: T03 terminal journeys match the independent transcript (UI, EOF, keyboard console)
+PASS: 11 failed loads, 3 failed saves, unchanged files and active model, round trip with backup
+PASS: MVP regression and signed 2D fixture.
+PASS: 500 digit scores, 50 predictions and tie flags, confusion matrix, epochs, held-out accuracy, blank/tie checks.
+PASS: independently located chart/plot markers and grid state pixels
+PASS: freshly generated independent reference outputs
+PASS: 40 desktop states, training metrics, heatmap cells, drawing, storage, silent output and default launch/exit
+PASS: six reference epochs through step entry and 27 extended graphical states
+PASS: training-point markers, parameter panel, sample count and synthetic notice
+PASS: 8 decision-boundary pixels match independent model (8, 4, -1)
+PASS: integrated Mode 12h fill and mode-restoration diagnostic
+PASS: integrated dashboard selection and real gate-screen handoff
+PASS: Mode 12 guest batches include keyboard navigation, multi-module, step/reset, signed-edit, two-process storage and malformed-model recovery journeys
+PASS: eight actual training markers and boundary samples match independent weights (8, 4, -1)
+PASS: reconstructed plot_2d.png, plot_table.png
+PASS: reconstructed digit_studio.png, digit_weights.png
+PASS: empty and trained frames; 10 visible AND curve points match independent epoch reference (coincident points overlap)
+PASS: empty state and all 100 colour-coded cells match independent 50-sample diagonal reference
+PASS: empty and trained inspector frames captured; guest checks actual update components
+PASS: empty and populated model-manager frames captured; guest checks save/load round-trip and hit boundaries
+PASS: actual 640x480 help frame contains four panel borders
+PASS gate score +32767 model: "98301" exact at (370,418)
+PASS gate score after real update: "-98301" exact at (370,418)
+PASS inspector Sum: "-98304" exact at (520,234)
+PASS inspector Bias part: "-32768" exact at (520,132)
+PASS inspector W1*X1 part: "-32768" exact at (520,166)
+PASS inspector W2*X2 part: "-32768" exact at (520,200)
+PASS digit score 0: "-2147483648" exact at (578,190)
+PASS digit bar 0: bar 72 px for -2147483648
+PASS digit score 1: "2147483647" exact at (578,208)
+PASS digit bar 1: bar 72 px for 2147483647
+PASS digit score 2: "-32768" exact at (578,226)
+PASS digit bar 2: bar 72 px for -32768
+PASS digit score 3: "32768" exact at (578,244)
+PASS digit bar 3: bar 72 px for 32768
+PASS digit score 4: "0" exact at (578,262)
+PASS digit bar 4: bar 0 px for 0
+PASS digit score 5: "-1" exact at (578,280)
+PASS digit bar 5: bar 2 px for -1
+PASS digit score 6: "1" exact at (578,298)
+PASS digit bar 6: bar 2 px for 1
+PASS digit score 7: "98301" exact at (578,316)
+PASS digit bar 7: bar 72 px for 98301
+PASS digit score 8: "-98304" exact at (578,334)
+PASS digit bar 8: bar 72 px for -98304
+PASS digit score 9: "-59" exact at (578,352)
+PASS digit bar 9: bar 72 px for -59
+PASS legacy inspector score: "-98304" decoded from Mode 13h frame with the guest BIOS font
+PASS legacy inspector Sum: "-98304" decoded from Mode 13h frame with the guest BIOS font
+PASS: GFXB12 extreme loaded-model, update-trace and 32-bit digit-score frames
+PASS: 20 idle-point frames captured, one before each typed key
+PASS: gate-screen header identical in all 17 gate idle frames
+PASS: dashboard header identical before and after the visit
+PASS K02 W1: editor box at (187,389) active
+PASS K02 W1 draft: "0" exact at (190,393)
+PASS K02 caret: "_" exact at (199,393)
+PASS K03 W1 draft: "-" exact at (190,393)
+PASS K04 W1 draft: "-5" exact at (190,393)
+PASS K04 caret: "_" exact at (208,393)
+PASS K05 W2: editor box at (281,389) active
+PASS K05 W1: editor box at (187,389) inactive
+PASS K05 W1 kept: "-5" exact at (190,393)
+PASS K06 W2 draft: "3" exact at (284,393)
+PASS K09 Bias draft: "-2" exact at (394,393)
+PASS K10 cap: editor box at (549,68) active
+PASS K13 cap draft: "200" exact at (552,72)
+PASS K14 cap draft kept: "200" exact at (552,72)
+PASS K14 range message: "Out of range, allowed 1..100" exact at (156,420)
+PASS K14 cap: editor box at (549,68) active
+PASS K15 cap after Backspace: "20" exact at (552,72)
+PASS K15: no stale error text after Backspace
+PASS K16 cap applied: "20" exact at (552,72)
+PASS K16 cap: editor box at (549,68) inactive
+PASS K16 W1: editor box at (187,389) inactive
+PASS K16 W1 applied: "-5" exact at (190,394)
+PASS K16 Bias applied: "-2" exact at (394,394)
+PASS K17 W1 after step: "-4" exact at (190,394)
+PASS K17 epoch: "1" exact at (408,184)
+PASS K17 mistakes: "2" exact at (408,256)
+PASS K17 status: "Paused" exact at (516,256)
+PASS A: incremental redraw identical to full redraw (gate untrained -> trained AND, cap 9)
+PASS B: incremental redraw identical to full redraw (gate cap editor with range error)
+PASS C: incremental redraw identical to full redraw (gate edit cancelled, XOR trained to cap)
+PASS D: incremental redraw identical to full redraw (2D trained, Y editor with range error)
+PASS E: incremental redraw identical to full redraw (2D point committed)
+PASS G: incremental redraw identical to full redraw (digit prediction -> trained message)
+PASS H: incremental redraw identical to full redraw (digit error line)
+PASS J: incremental redraw identical to full redraw (digit cleared)
+PASS: INTER12 interaction frames
+PASS: INTER12 journeys (typed parameters reach the engine, Esc stops training, type-ahead discarded, X/Y and cap validation, neuron select) and idle-point frames
+PASS: six distinct navigation icon locations contain their expected graphics
+PASS: actual 640x480 VGA frames, six-card geometry, palette and focus transition
+PASS: scripted INT 33h mouse journey (cards, buttons, nodes, canvas, sidebar, back, exit dialog, repeat clicks) and 32-bit graphics boundary frames
+PASS: Mode 12 2D input, plot mapping, independent digit scores and bias display

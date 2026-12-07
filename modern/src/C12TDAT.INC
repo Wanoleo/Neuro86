@@ -7,6 +7,9 @@ c12TextCol dw 0
 c12GlyphPtr dw 0
 c12GlyphBits db 0
 c12TextColor db 0
+c12TextMask db 0
+c12SpanBits dw 0
+c12SpanLast db 0
 c12FontBase dw 0
 c12FontWidth dw 0
 c12FontRows dw 0

@@ -17,7 +17,7 @@ EXPECTED = {'NEURO86T': 1, 'NEURO86D': 20, 'NEURO86V': 1, 'NEURO86G': 1, 'NEURO8
             'P12TEST ': 1, 'DG12TEST': 1, 'A12TEST ': 1, 'H12TEST ': 1, 'I12TEST ': 1,
             'F12TEST ': 1, 'Q12TEST ': 1, 'G12RES  ': 1, 'NAV12   ': 1, 'J12TEST ': 1,
             'EDIT12  ': 1, 'STORE12S': 1, 'STORE12L': 1, 'STORE12B': 1, 'DRAW12  ': 1,
-            'GFXB12  ': 1, 'MOUSE12 ': 1, 'DASH12  ': 1}
+            'GFXB12  ': 1, 'MOUSE12 ': 1, 'DASH12  ': 1, 'INTER12 ': 1}
 # Consistency allowance for emulator BIOS/DOS handler frames and nested
 # hardware interrupts above the deepest application INT site.  Exceeding it
 # indicates stack use that the static model does not explain.
@@ -26,6 +26,10 @@ ALLOWANCE = 64
 
 def static(source):
     extra = ['--isr', 'mhook'] if source.upper().endswith('MOUSE12.ASM') else []
+    # Harnesses that include KEYFEED.INC replace INT 16h with kfhook, which
+    # runs on the application stack below the INT frame.
+    if 'include KEYFEED.INC' in open(source, encoding='latin1').read():
+        extra += ['--isr', 'kfhook']
     out = subprocess.run([sys.executable, os.path.join(HERE, 'stackcheck.py'), source, SRC,
                           '--define', 'STACKPROBE'] + extra, capture_output=True, text=True)
     if out.returncode:
@@ -38,7 +42,9 @@ def static(source):
             intb = int(line.split(':')[-1].split()[0])
         if line.startswith('test interrupt handler'):
             hook = int(line.split(':')[1].split()[0])
-            intb += hook + 6  # nested INT 16h inside the test INT 33h handler
+            # mhook: nested INT 16h inside the test INT 33h handler;
+            # kfhook: INT 21h/10h frames of its frame capture.
+            intb += hook + 6
     return app, intb
 
 

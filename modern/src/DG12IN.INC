@@ -1,12 +1,22 @@
 ; Digit Studio interactive Mode 12h loop.
 dg12_do_train proc near
  mov dg12Error,0
+ mov dg12Msg,0
+ mov uiCancel,0
  mov progressKind,2
  call digit_train
  cmp dModel,1
  je dg12_tr_ok
  mov dg12Error,1
+ ret
 dg12_tr_ok:
+ ; Completion is always reported: trained (converged or epoch limit) or
+ ; stopped by Esc, with the epoch count shown in the prediction panel.
+ mov dg12Msg,3
+ cmp uiCancel,1
+ jne dg12_tr_done
+ mov dg12Msg,4
+dg12_tr_done:
  ret
 dg12_do_train endp
 
@@ -35,10 +45,7 @@ dg12_rec_done:
 dg12_do_recognize endp
 
 dg12_weights_modal proc near
- cmp dg12Mouse,0
- je dg12_wm_draw
- mov ax,2
- int 33h
+ mov d12Repaint,0
 dg12_wm_draw:
  call dg12_weights_draw
  jc dg12_wm_err
@@ -135,48 +142,19 @@ dg12_run proc near
  mov dg12Held,0
  mov dg12Error,0
  mov dg12Focus,0
+ mov d12Repaint,0
 dg12_redraw:
- cmp dg12Mouse,0
- je dg12_draw_now
- mov ax,2
- int 33h
-dg12_draw_now:
  call dg12_draw
  jc dg12_run_bad
- cmp dg12Mouse,0
- je dg12_poll
- mov ax,1
- int 33h
+ mov d12Repaint,1
 dg12_poll:
- mov ah,1
- int 16h
- jnz dg12_keyboard
- cmp dg12Mouse,0
- je dg12_poll
- mov ax,3
- int 33h
- test bx,1
- jnz dg12_mouse_press
- mov dg12Held,0
- jmp dg12_poll
-dg12_mouse_press:
- cmp dg12Held,0
- jne dg12_poll
- mov dg12Held,1
- call d12_nav_click
+ call ui_wait
+ cmp uiType,2
+ jne dg12_keyboard
+ call d12_nav_hit
  jc dg12_ret_key
  call dg12_hit_test
  jnc dg12_poll
- push ax
- push bx
-dg12_wait_rel:
- mov ax,3
- int 33h
- test bx,1
- jnz dg12_wait_rel
- mov dg12Held,0
- pop bx
- pop ax
  cmp al,'E'
  je dg12_exit_dash
  cmp al,'C'
@@ -185,10 +163,10 @@ dg12_wait_rel:
  je dg12_pick_btn
  jmp dg12_poll
 dg12_click_cell:
+ mov ax,dg12Cursor
  mov dg12Cursor,bx
  xor vGrid[bx],1
- mov dg12Msg,0
- jmp dg12_redraw
+ jmp dg12_cells_changed
 dg12_pick_btn:
  mov dg12Focus,bx
  cmp bx,0
@@ -199,13 +177,6 @@ dg12_pick_btn:
  je dg12_act_trn
  jmp dg12_act_wgt
 dg12_keyboard:
- cmp dg12Mouse,0
- je dg12_read_key
- mov ax,2
- int 33h
-dg12_read_key:
- xor ah,ah
- int 16h
  cmp al,27
  je dg12_exit_dash
  cmp al,13
@@ -229,30 +200,54 @@ dg12_read_key:
  je dg12_act_wgt
  cmp al,'?'
  je dg12_ret_key
- jmp dg12_poll_resume
+ jmp dg12_poll
 dg12_cur_left:
- cmp dg12Cursor,0
- je dg12_poll_resume
+ mov ax,dg12Cursor
+ cmp ax,0
+ je dg12_poll
  dec dg12Cursor
- jmp dg12_redraw
+ jmp dg12_cursor_moved
 dg12_cur_right:
- cmp dg12Cursor,34
- jae dg12_poll_resume
+ mov ax,dg12Cursor
+ cmp ax,34
+ jae dg12_poll
  inc dg12Cursor
- jmp dg12_redraw
+ jmp dg12_cursor_moved
 dg12_cur_up:
- cmp dg12Cursor,5
- jb dg12_poll_resume
+ mov ax,dg12Cursor
+ cmp ax,5
+ jb dg12_poll
  sub dg12Cursor,5
- jmp dg12_redraw
+ jmp dg12_cursor_moved
 dg12_cur_down:
- cmp dg12Cursor,30
- jae dg12_poll_resume
+ mov ax,dg12Cursor
+ cmp ax,30
+ jae dg12_poll
  add dg12Cursor,5
- jmp dg12_redraw
+dg12_cursor_moved:
+ ; Only the old and new cursor cells change.
+ call dg12_draw_cell
+ jc dg12_run_bad
+ mov ax,dg12Cursor
+ call dg12_draw_cell
+ jc dg12_run_bad
+ jmp dg12_poll
 dg12_toggle_cur:
  mov bx,dg12Cursor
+ mov ax,bx
  xor vGrid[bx],1
+dg12_cells_changed:
+ ; AX = previous cursor cell. The canvas changed, so a shown prediction
+ ; is stale: redraw the two cells and the result panels.
+ call dg12_draw_cell
+ jc dg12_run_bad
+ mov ax,dg12Cursor
+ call dg12_draw_cell
+ jc dg12_run_bad
+ cmp dg12Msg,0
+ je dg12_poll
+ cmp dg12Msg,3
+ jae dg12_poll
  mov dg12Msg,0
  jmp dg12_redraw
 dg12_act_rec:
@@ -266,24 +261,22 @@ dg12_act_clr:
 dg12_act_trn:
  mov dg12Focus,2
  call dg12_do_train
+ call ui_settle
  jmp dg12_redraw
 dg12_act_wgt:
  mov dg12Focus,3
  call dg12_weights_modal
  jc dg12_run_bad
+ mov d12Repaint,0
  jmp dg12_redraw
-dg12_poll_resume:
- cmp dg12Mouse,0
- je dg12_poll
- mov ax,1
- int 33h
- jmp dg12_poll
 dg12_exit_dash:
  mov al,27
 dg12_ret_key:
+ mov d12Repaint,0
  clc
  ret
 dg12_run_bad:
+ mov d12Repaint,0
  stc
  ret
 dg12_run endp
@@ -320,6 +313,13 @@ dg12_progress proc near
  mov dx,112
  mov bx,0f01h
  call c12_number
+ jc dg12_progress_bad
+ mov si,offset dg12EscStops
+ mov cx,552
+ mov dx,113
+ xor bx,bx
+ mov al,7
+ call c12_text
  jc dg12_progress_bad
  cmp dEpoch,1
  jbe dg12_progress_done

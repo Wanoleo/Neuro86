@@ -15,6 +15,8 @@ w2 dw 0
 bias dw 0
 delta dw 0
 valid db 0
+; 1 after the user typed W1/W2/Bias: Step continues from them at epoch 0.
+manualStart db 0
 savedSP dw 0
 savedDS dw 0
 savedES dw 0

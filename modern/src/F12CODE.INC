@@ -178,50 +178,17 @@ f12_hit endp
 f12_run proc near
  mov f12Notice,0
 f12_redraw:
+ mov d12Repaint,0
  call f12_draw
  jc f12_run_bad
- cmp d12Mouse,0
- je f12_poll
- mov ax,1
- int 33h
 f12_poll:
- mov ah,1
- int 16h
- jnz f12_keyboard
- cmp d12Mouse,0
- je f12_poll
- mov ax,3
- int 33h
- test bx,1
- jz f12_poll
- call d12_nav_click
+ call ui_wait
+ cmp uiType,2
+ jne f12_event
+ call d12_nav_hit
  jc f12_sidebar_return
  call f12_hit
- jnc f12_ignore_release
- push ax
-f12_wait_release:
- mov ax,3
- int 33h
- test bx,1
- jnz f12_wait_release
- mov ax,2
- int 33h
- pop ax
- jmp f12_event
-f12_ignore_release:
- mov ax,3
- int 33h
- test bx,1
- jnz f12_ignore_release
- jmp f12_poll
-f12_keyboard:
- cmp d12Mouse,0
- je f12_read
- mov ax,2
- int 33h
-f12_read:
- xor ah,ah
- int 16h
+ jnc f12_poll
 f12_event:
  cmp al,27
  je f12_exit
@@ -230,10 +197,18 @@ f12_event:
  je f12_save
  cmp al,'l'
  je f12_load
- jmp f12_show_mouse
+ jmp f12_poll
 f12_save:
  cmp valid,1
- je f12_prepare
+ jne f12_no_model
+ cmp epoch,0
+ jne f12_prepare
+ ; Typed parameters with no trained epoch: the file format requires
+ ; epoch 1..100, so ask for one Step first instead of writing a file
+ ; that load would reject.
+ mov f12Notice,offset f12NeedEpoch
+ jmp f12_redraw
+f12_no_model:
  mov f12Notice,offset f12NoSave
  jmp f12_redraw
 f12_load:
@@ -282,46 +257,12 @@ f12_ask:
  mov di,offset f12N
  call c12_button
  jc f12_run_bad
- cmp d12Mouse,0
- je f12_confirm_wait
- mov ax,1
- int 33h
 f12_confirm_wait:
- mov ah,1
- int 16h
- jnz f12_confirm_key
- cmp d12Mouse,0
- je f12_confirm_wait
- mov ax,3
- int 33h
- test bx,1
- jz f12_confirm_wait
+ call ui_wait
+ cmp uiType,2
+ jne f12_confirm_event
  call f12_confirm_hit
- jnc f12_confirm_ignore
- push ax
-f12_confirm_release:
- mov ax,3
- int 33h
- test bx,1
- jnz f12_confirm_release
- mov ax,2
- int 33h
- pop ax
- jmp f12_confirm_event
-f12_confirm_ignore:
- mov ax,3
- int 33h
- test bx,1
- jnz f12_confirm_ignore
- jmp f12_confirm_wait
-f12_confirm_key:
- cmp d12Mouse,0
- je f12_confirm_read
- mov ax,2
- int 33h
-f12_confirm_read:
- xor ah,ah
- int 16h
+ jnc f12_confirm_wait
 f12_confirm_event:
  cmp al,13
  je f12_confirmed
@@ -330,10 +271,6 @@ f12_confirm_event:
  or al,20h
  cmp al,'n'
  je f12_redraw
- cmp d12Mouse,0
- je f12_confirm_wait
- mov ax,1
- int 33h
  jmp f12_confirm_wait
 f12_confirmed:
  cmp f12Action,'l'
@@ -350,12 +287,6 @@ f12_do_load:
 f12_problem:
  mov f12Notice,offset f12Error
  jmp f12_redraw
-f12_show_mouse:
- cmp d12Mouse,0
- je f12_poll
- mov ax,1
- int 33h
- jmp f12_poll
 f12_exit:
  clc
  ret

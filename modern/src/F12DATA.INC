@@ -25,3 +25,4 @@ f12Error db 'File error; active model unchanged.',0
 f12NoSave db 'Train or load a gate before saving.',0
 f12Notice dw 0
 f12Action db 0
+f12NeedEpoch db 'Typed parameters: Step one epoch, then save.',0

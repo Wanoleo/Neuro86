@@ -4,12 +4,7 @@ p12Error db 0
 p12Ready db 0
 p12EditMode db 0
 p12EditField db 0
-p12EditSign db 0
-p12EditMag db 0
 p12Draft db 0,0
-p12DraftMag db 0,0
-p12DraftSign db 0,0
-p12DraftCount db 0,0
 p12Focus dw 0
 p12Index dw 0
 p12X dw 0
@@ -34,8 +29,9 @@ p12YLbl db 'Y [-8..8]:',0
 p12ScoreLbl db 'Score:',0
 p12PredLbl db 'Class:',0
 p12NotTrained db 'Not trained',0
-p12EditHint db '- 0..8 Tab Enter  Backspace clears',0
-p12BadInput db 'Range -8..8 only',0
+p12EditHint db 'Type -8..8  Tab/arrows field',0
+p12EditHint2 db 'Enter apply  Esc cancel',0
+p12BadInput db 'Operation failed',0
 p12Leg0 db '0',0
 p12Leg1 db '1',0
 p12LegC0 db 'Train 0',0

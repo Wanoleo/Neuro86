@@ -13,7 +13,7 @@ if(!(Test-Path "$Directory/D12.TAG")) {throw 'Mode 12 dashboard handoff did not 
 if((Get-Item "$Directory/D12.LOG").Length -ne 0) {throw 'Dashboard handoff produced terminal output'}
 'PASS: integrated dashboard selection and real gate-screen handoff'
 if (!(Test-Path "$Directory/MORE12.TAG")) {throw 'Mode 12 2D/digit test failed'}
-foreach ($required in 'NAVASM.LOG','J12ASM.LOG','EDITASM.LOG','STOREASM.LOG','DRAWASM.LOG','storcase/MODEL.DAT','badcase/MODEL.DAT','GFXASM.LOG','gfxbcase/D0.RAW','gfxbcase/L.RAW','MOUSEASM.LOG','DASHASM.LOG','dashcase/ATTR.BIN') {
+foreach ($required in 'NAVASM.LOG','J12ASM.LOG','EDITASM.LOG','STOREASM.LOG','DRAWASM.LOG','storcase/MODEL.DAT','badcase/MODEL.DAT','GFXASM.LOG','gfxbcase/D0.RAW','gfxbcase/L.RAW','MOUSEASM.LOG','DASHASM.LOG','dashcase/ATTR.BIN','INTERASM.LOG','intcase/K000.RAW') {
     if (!(Test-Path "$Directory/$required")) {throw "Missing journey evidence: $required"}
 }
 'PASS: Mode 12 guest batches include keyboard navigation, multi-module, step/reset, signed-edit, two-process storage and malformed-model recovery journeys'
@@ -34,6 +34,9 @@ if ($LASTEXITCODE) {throw 'Mode 12 help framebuffer failed'}
 if (!(Test-Path "$Directory/g12rcase/MODEL.DAT")) {throw 'Paused-gate resume model missing'}
 python tests/checkgfxb12.py "$Directory/gfxbcase" "$Directory/C12FONT.INC" "$Directory/gfxbcase/previews"
 if ($LASTEXITCODE) {throw 'Mode 12 graphics boundary frames failed'}
+python tests/checkinter12.py "$Directory/intcase" "$Directory/C12FONT.INC" "$Directory/intcase/previews"
+if ($LASTEXITCODE) {throw 'Mode 12 interaction frames (editors, idle-point screens, incremental redraw) failed'}
+'PASS: INTER12 journeys (typed parameters reach the engine, Esc stops training, type-ahead discarded, X/Y and cap validation, neuron select) and idle-point frames'
 python tests/checkdash12.py "$Directory/dashcase" "$Directory/dashcase/previews"
 if ($LASTEXITCODE) {throw 'Mode 12 dashboard geometry/palette/focus failed'}
 'PASS: scripted INT 33h mouse journey (cards, buttons, nodes, canvas, sidebar, back, exit dialog, repeat clicks) and 32-bit graphics boundary frames'
