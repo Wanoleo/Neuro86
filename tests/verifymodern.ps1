@@ -1,5 +1,9 @@
 param([Parameter(Mandatory)][string]$Directory)
 $ErrorActionPreference='Stop'
+python tests/securitycheck.py --selftest
+if ($LASTEXITCODE) {throw 'Security checker self-test failed'}
+python tests/securitycheck.py "$Directory/MAIN.ASM" $Directory
+if ($LASTEXITCODE) {throw 'Static security check of the staged source failed'}
 & ./tests/verify.ps1 $Directory
 if(!(Test-Path "$Directory/M12.TAG") -or ((Get-Content "$Directory/M12.TAG" -Raw).Trim() -ne 'PASS')) {throw 'Mode 12 diagnostic did not pass'}
 if((Get-Item "$Directory/M12.LOG").Length -ne 0) {throw 'Mode 12 diagnostic produced unexpected terminal output'}

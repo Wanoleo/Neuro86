@@ -1,15 +1,23 @@
 param([Parameter(Mandatory)][string]$Directory)
 $ErrorActionPreference='Stop'
 if (Test-Path "$Directory/FAIL.TAG") {throw 'Guest failure marker present'}
+# Golden T05 logs are compared when present. They are absent from checkouts made
+# through .gitignore (*.log), so the independent oracles below always run as well.
 foreach ($file in 'RUN.LOG','PASS.TAG','KEY.TAG') {
-    if ((Get-FileHash "$Directory/$file").Hash -ne (Get-FileHash "evidence/T05/$file").Hash) { throw $file }
+    if (!(Test-Path "$Directory/$file")) {throw "Missing $file"}
+    # line-content comparison: checkouts may convert the goldens' CRLF to LF
+    if ((Test-Path "evidence/T05/$file") -and ((Get-Content "$Directory/$file") -join '|') -cne ((Get-Content "evidence/T05/$file") -join '|')) { throw $file }
 }
 function Normalize-Menu($file) {
     (Get-Content -Raw $file) -replace '(?m)^Neuro86   1 Train gate[^\r\n]*','MENU'
 }
 foreach ($file in 'UI.LOG','EOF.LOG','CONSOLE.LOG') {
-    if ((Normalize-Menu "$Directory/$file") -cne (Normalize-Menu "evidence/T05/$file")) {throw $file}
+    if ((Test-Path "evidence/T05/$file") -and (Normalize-Menu "$Directory/$file") -cne (Normalize-Menu "evidence/T05/$file")) {throw $file}
 }
+python tests/checkuilog.py $Directory
+if ($LASTEXITCODE) {throw 'Terminal journey transcript differs from independent oracle'}
+python tests/checkiocases.py $Directory
+if ($LASTEXITCODE) {throw 'Model-file cases differ from independent oracle'}
 foreach ($case in (Get-ChildItem evidence/T05 -Directory).Name) {
     foreach ($file in (Get-ChildItem "evidence/T05/$case" -File).Name) {
         if ($file -eq 'RESULT.LOG') {

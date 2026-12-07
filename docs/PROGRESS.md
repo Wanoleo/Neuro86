@@ -273,3 +273,9 @@ Final visual cycle checkpoint: baseline inventory and new specifications recorde
 2026-12-06: inventoried 139 procedures/direct callees; stack depth, graphics caller audit and complete automated journeys remain open. See GRAPHICS_PROGRESS.md.
 
 2026-12-07: stack proof (96 B app worst case), stack raised to 1 KiB, runtime watermark max 106 B; graphics caller audit repaired 32-bit score display defects; GFXB12/MOUSE12/DASH12 added; two identical clean builds and package candidate 02 verified. Only human gates remain; see GRAPHICS_PROGRESS.md and evidence/mode12/ACCEPTANCE_AUDIT_CURRENT.md.
+
+2026-12-07: fresh checkout lacked gitignored golden logs and the package QA proxy source. Added independent oracles (checkuilog.py, checkiocases.py), qaproxy.cs, evidence versioning rules; no application source change. Stack proof reproduced; stackprobe06 and two clean builds (releasecheck06/07) PASS with the candidate 02 executable hash. See GRAPHICS_PROGRESS.md.
+
+2026-12-07: candidate 03 (same executable) packaged and verified after extraction; checkrelease PASS. Only human gates and promotion remain; see evidence/mode12/ACCEPTANCE_AUDIT_CURRENT.md.
+
+2026-12-08: final submission preparation. Root FAIL.TAG confirmed stale (reproduced from build.bat in the repo root) and removed. Added tests/securitycheck.py (S1–S9 PASS, run by verifymodern). Visual review: 6 cosmetic defects, executable unchanged. Launcher documented as the official entry point; bare executable = legacy Mode 13h. Fresh-clone verification PASS after quoting DOSBox mount paths in the runners. Manual checklist MANUAL_ACCEPTANCE_CHECKLIST.md. Physical acceptance pending.

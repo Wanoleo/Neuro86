@@ -17,7 +17,7 @@ $d[19]=($sum -shr 8) -band 255
 [IO.File]::WriteAllBytes((Join-Path (Resolve-Path $Directory).Path 'MODEL.DAT'),$d)
 @('@echo off','call build.bat','neuro86 S > LOAD.LOG','if errorlevel 1 goto fail','echo PASS>LOAD.TAG','goto done',':fail','echo FAIL>FAIL.TAG',':done') | Set-Content -Encoding ascii "$Directory/LOAD.BAT"
 $stage=(Resolve-Path $Directory).Path
-$arg='-noprimaryconf -nolocalconf -c "mount c '+$stage+'" -c "mount t C:\TASM\BIN -ro" -c "c:" -c "call load.bat" -c "exit"'
+$arg='-noprimaryconf -nolocalconf -c "mount c \"'+$stage+'\"" -c "mount t C:\TASM\BIN -ro" -c "c:" -c "call load.bat" -c "exit"'
 $p=Start-Process 'C:\Program Files\DOSBox Staging\dosbox.exe' -ArgumentList $arg -WindowStyle Hidden -PassThru
 if(!$p.WaitForExit(30000)){ $p.Kill(); throw 'Load test timed out' }
 if(!(Test-Path "$Directory/LOAD.TAG") -or (Test-Path "$Directory/FAIL.TAG")){throw 'Loaded selector test failed'}

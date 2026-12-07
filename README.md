@@ -1,16 +1,20 @@
 # Neuro86
 
-Neuro86 is an offline, keyboard-driven graphical machine learning laboratory written in Intel 8086 assembly. Running NEURO86.EXE opens its 320×200 VGA dashboard. DOS and BIOS services provide the display and input; the learners and model files run entirely inside DOSBox.
+Neuro86 is an offline graphical machine learning laboratory written in Intel 8086 assembly. Its official interface is the 640×480 (VGA mode 12h) workstation, with keyboard and mouse control. DOS and BIOS services provide the display and input; the learners and model files run entirely inside DOSBox.
 
-## Launch
+## Launch (official entry point)
 
-Start DOSBox and enter the following commands for the packaged graphical build on this machine.
+The supported way to run Neuro86 is the packaged launcher. Extract the academic package to a writable folder, install DOSBox Staging 0.83.0 (the tested version), and double-click `RUN_NEURO86.bat`. The launcher mounts `dist` as D: and runs `RUNAPP.BAT`, which starts `NEURO86 Y`: the Mode 12h dashboard. Set `DOSBOX_EXE` if DOSBox is not in its default location. Source of the packaged launcher: `modern/RUN_NEURO86.bat`, `modern/RUNAPP.BAT`, `modern/NEURO86.CONF`; packaging script `tests/makepackage.ps1`.
 
-```text
-mount c D:\Neuro86_Codex_Specification_Pack\build\graphical
-c:
-neuro86
-```
+From a DOS prompt in the folder that holds NEURO86.EXE, `NEURO86 Y` opens the same Mode 12h interface. The argument letter must be upper case: `NEURO86 y` is not recognised and opens the legacy dashboard.
+
+### Direct executable (legacy behaviour)
+
+Running `NEURO86` **without an argument** opens the historical 320×200 (VGA mode 13h) dashboard described in the table below. This is retained unchanged so that the verified executable and earlier releases stay valid. It has the same learners and model file. With the official launcher the Mode 12h interface never hands over to this legacy interface: unknown keys are ignored and every mouse target is handled inside Mode 12h. `NEURO86 D` opens the original text-mode terminal interface. The other single-letter arguments (T, V, G, S, Q, Z, X) are self-test and scripted-regression entries for the verification suite, not user modes. V, G and Q write diagnostic `*.RAW` framebuffer captures to the current folder (create-new, never overwriting).
+
+The root `RUN_NEURO86.bat` with `packaging/` is the launcher of the earlier Mode 13h release. It runs the bare executable from a `dist` folder beside it and is kept for that release only.
+
+Legacy Mode 13h dashboard keys (bare executable):
 
 | Dashboard key | Workflow |
 |---|---|
@@ -48,6 +52,6 @@ python tests\stackcheck.py modern\src\main.asm modern\src
 python tests\checkstack.py build\my-stack-test
 ```
 
-`stackcheck.py` is the static worst-case stack proof; the stack stage repeats the whole regression with a test-only stack watermark build (`/dSTACKPROBE`). A package candidate is assembled from a verified stage with `tests\makepackage.ps1` and checked after extraction with `tests\packageqa.ps1`.
+`stackcheck.py` is the static worst-case stack proof; the stack stage repeats the whole regression with a test-only stack watermark build (`/dSTACKPROBE`). A package candidate is assembled from a verified stage with `tests\makepackage.ps1` and checked after extraction with `tests\packageqa.ps1` (pass `-KeysCom <stage>\EXITKEYS.COM` to compile the test proxy from `tests\qaproxy.cs`).
 
 The stage contains the executable, listing, map, DOS logs and actual VGA framebuffer captures. The regression uses explicit diagnostic entry points for the original acceptance suite, runs a graphical keyboard sequence through the application dispatcher, and separately starts the no-argument executable. See docs/PROGRESS.md for the versioned evidence.

@@ -1,0 +1,117 @@
+Fresh-clone verification — 2026-12-08
+Method: working tree (without build/) committed to a throwaway local Git repository, so .gitignore/.gitattributes apply as on the remote; cloned with core.autocrlf=true (text checked out as CRLF) into a folder whose path contains a space; stage folder 'build\clone check' also contains a space. Local paths below are redacted to <clone>.
+Tracked files: 1503. Commands: tests/stackcheck_selftest.py, stackcheck.py, securitycheck.py, stagemodern.ps1, runmodern.ps1, verifymodern.ps1, makepackage.ps1, packageqa.ps1 -KeysCom.
+First attempt failed before any guest command ran: runmodern.ps1 passed 'mount c <stage>' unquoted, so DOSBox could not mount a path with spaces. Fixed in run.ps1, runmodern.ps1, runone.ps1 and gateload.ps1 by quoting the mount path; this second run is after the fix.
+
+start 2026-12-08T00:41:52
+PASS: stackcheck self-tests
+stackselftest=0
+main.asm: 9195 instructions, 141 procs, 138 reachable from main
+declared stack 1024 bytes; proven application-controlled maximum 96 bytes below entry SP
+maximum application SP offset at an INT including 6-byte CPU frame: 102 bytes
+worst chain: main(96) -> d12_run(94) -> dg12_run(92) -> dg12_do_train(90) -> digit_train(88) -> progress_count(86) -> dg12_progress(84) -> c12_number(62) -> c12_text(40) -> c12_text_pixel(18)
+INT vectors used: 10h x25, 16h x29, 21h x23, 33h x76
+PASS: no indirect transfers, SP writes, recursion, unbalanced returns or merge conflicts
+stackcheck=0
+PASS: S1-S9 (8086-only, interrupt/DOS allowlist, CF checks, fixed filenames, read bounds, segment loads, video writes, VGA ports, no self-modifying code)
+securitycheck=0
+Emulator exit 0
+PASS clean: 0 findings, expected none
+PASS create_truncate: 1 findings, expected some
+PASS open_write: 1 findings, expected some
+PASS user_path: 1 findings, expected some
+PASS unchecked_cf: 1 findings, expected some
+PASS read_overflow: 1 findings, expected some
+PASS exec: 1 findings, expected some
+PASS pusha: 1 findings, expected some
+PASS name_write: 1 findings, expected some
+PASS bad_port: 1 findings, expected some
+PASS es_write: 1 findings, expected some
+PASS bad_int: 1 findings, expected some
+MAIN.ASM: 9195 instructions, 153 INT sites checked
+NOTE S5 read 23 bytes into filebuf (23 declared) at modelio.inc:30
+NOTE S5 write cx=filelength from offset filebuf at modelio.inc:220
+NOTE S3 reviewed: INT 21h/41h result ignored before failure label save_bad at modelio.inc:259
+NOTE S4 capture file 'CHART.RAW' at vpages.inc:190
+NOTE S4 capture file 'INSPECT.RAW' at vpages.inc:263
+NOTE S4 capture file 'GRID.RAW' at vpages.inc:489
+NOTE S4 capture file 'BLANK.RAW' at vpages.inc:494
+NOTE S4 capture file 'CLEAR.RAW' at vpages.inc:509
+NOTE S5 write cx=64000 from None at vga.inc:85
+NOTE S3 reviewed: INT 21h/3Eh result ignored before failure label capture_bad at vga.inc:97
+NOTE S4 capture file 'PLOT.RAW' at vga.inc:271
+NOTE S4 capture file 'HOME.RAW' at vga.inc:283
+NOTE S5 read 1 bytes into keybyte (1 declared) at menu.inc:44
+NOTE S4 capture file 'UI00.RAW' at desktop.inc:358
+NOTE S4 capture file 'PROGRESS.RAW' at desktop.inc:849
+NOTE S6 ds from BIOS font pointer at desktop.inc:1028
+PASS: S1-S9 (8086-only, interrupt/DOS allowlist, CF checks, fixed filenames, read bounds, segment loads, video writes, VGA ports, no self-modifying code)
+PASS: T03 terminal journeys match the independent transcript (UI, EOF, keyboard console)
+PASS: 11 failed loads, 3 failed saves, unchanged files and active model, round trip with backup
+PASS: MVP regression and signed 2D fixture.
+PASS: 500 digit scores, 50 predictions and tie flags, confusion matrix, epochs, held-out accuracy, blank/tie checks.
+PASS: independently located chart/plot markers and grid state pixels
+PASS: freshly generated independent reference outputs
+PASS: 40 desktop states, training metrics, heatmap cells, drawing, storage, silent output and default launch/exit
+PASS: six reference epochs through step entry and 27 extended graphical states
+PASS: training-point markers, parameter panel, sample count and synthetic notice
+PASS: 8 decision-boundary pixels match independent model (8, 4, -1)
+PASS: integrated Mode 12h fill and mode-restoration diagnostic
+PASS: integrated dashboard selection and real gate-screen handoff
+PASS: Mode 12 guest batches include keyboard navigation, multi-module, step/reset, signed-edit, two-process storage and malformed-model recovery journeys
+PASS: eight actual training markers and boundary samples match independent weights (8, 4, -1)
+PASS: reconstructed plot_2d.png, plot_table.png
+PASS: reconstructed digit_studio.png, digit_weights.png
+PASS: empty and trained frames; 10 visible AND curve points match independent epoch reference (coincident points overlap)
+PASS: empty state and all 100 colour-coded cells match independent 50-sample diagonal reference
+PASS: empty and trained inspector frames captured; guest checks actual update components
+PASS: empty and populated model-manager frames captured; guest checks save/load round-trip and hit boundaries
+PASS: actual 640x480 help frame contains four panel borders
+PASS gate score +32767 model: "98301" exact at (370,418)
+PASS gate score after real update: "-98301" exact at (370,418)
+PASS inspector Sum: "-98304" exact at (520,234)
+PASS inspector Bias part: "-32768" exact at (520,132)
+PASS inspector W1*X1 part: "-32768" exact at (520,166)
+PASS inspector W2*X2 part: "-32768" exact at (520,200)
+PASS digit score 0: "-2147483648" exact at (578,190)
+PASS digit bar 0: bar 72 px for -2147483648
+PASS digit score 1: "2147483647" exact at (578,208)
+PASS digit bar 1: bar 72 px for 2147483647
+PASS digit score 2: "-32768" exact at (578,226)
+PASS digit bar 2: bar 72 px for -32768
+PASS digit score 3: "32768" exact at (578,244)
+PASS digit bar 3: bar 72 px for 32768
+PASS digit score 4: "0" exact at (578,262)
+PASS digit bar 4: bar 0 px for 0
+PASS digit score 5: "-1" exact at (578,280)
+PASS digit bar 5: bar 2 px for -1
+PASS digit score 6: "1" exact at (578,298)
+PASS digit bar 6: bar 2 px for 1
+PASS digit score 7: "98301" exact at (578,316)
+PASS digit bar 7: bar 72 px for 98301
+PASS digit score 8: "-98304" exact at (578,334)
+PASS digit bar 8: bar 72 px for -98304
+PASS digit score 9: "-59" exact at (578,352)
+PASS digit bar 9: bar 72 px for -59
+PASS legacy inspector score: "-98304" decoded from Mode 13h frame with the guest BIOS font
+PASS legacy inspector Sum: "-98304" decoded from Mode 13h frame with the guest BIOS font
+PASS: GFXB12 extreme loaded-model, update-trace and 32-bit digit-score frames
+PASS: six distinct navigation icon locations contain their expected graphics
+PASS: actual 640x480 VGA frames, six-card geometry, palette and focus transition
+PASS: scripted INT 33h mouse journey (cards, buttons, nodes, canvas, sidebar, back, exit dialog, repeat clicks) and 32-bit graphics boundary frames
+PASS: Mode 12 2D input, plot mapping, independent digit scores and bias display
+verify=OK
+exe 0796EB3EA0D5E1E22D51100FFB8836ADA1B1A4839D3A1B2835D400ED9D8ADF64
+Candidate: <clone>\build\clone-package.zip
+ZIP SHA256: 57703C0A12462E07D95456A9088A738ADA8B8EB04407134020496B564E17C0BD
+EXE SHA256: 0796EB3EA0D5E1E22D51100FFB8836ADA1B1A4839D3A1B2835D400ED9D8ADF64
+Files: 93
+PASS manifest: 93 files match SHA-256 after extraction
+PASS executable SHA-256 0796EB3EA0D5E1E22D51100FFB8836ADA1B1A4839D3A1B2835D400ED9D8ADF64
+PASS unmodified extracted launcher: exit 0, fresh dist/EXIT.OK, run from tests/ working directory
+PASS missing DOSBox: exit 1, no success marker; message: DOSBox was not found. Set DOSBOX_EXE to the full path of dosbox.exe.
+PASS guest failure (test copy with a 5-byte MOV AX,4C01h/INT 21h executable): exit 1, EXIT.ERR
+PASS missing dist: exit 1; message: Neuro86 distribution is missing. Expected dist beside this launcher.
+PASS: package QA (automated; physical keyboard, mouse and display are not exercised)
+packageqa=OK
+end 2026-12-08T00:44:16

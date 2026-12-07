@@ -14,7 +14,7 @@ $define= if ($Probe) {'/dSTACKPROBE '} else {''}
   Set-Content -Encoding ascii "$Directory/ONE.BAT"
 $stage=(Resolve-Path -LiteralPath $Directory).Path
 $conf=(Resolve-Path -LiteralPath 'packaging/NEURO86.CONF').Path
-$arguments='-conf "'+$conf+'" -c "mount c '+$stage+'" -c "mount t C:\TASM\BIN -ro" -c "c:" -c "call one.bat" -c "exit"'
+$arguments='-conf "'+$conf+'" -c "mount c \"'+$stage+'\"" -c "mount t C:\TASM\BIN -ro" -c "c:" -c "call one.bat" -c "exit"'
 $emulator=Start-Process -FilePath 'C:\Program Files\DOSBox Staging\dosbox.exe' -ArgumentList $arguments -WindowStyle Hidden -PassThru
 if (!$emulator.WaitForExit(120000)) {$emulator.Kill();throw 'DOSBox timed out'}
 if (Test-Path "$stage/ONE.TAG") {"PASS: $Test guest run in $stage"} else {"FAIL: $Test guest run in $stage"; exit 1}

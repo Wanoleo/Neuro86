@@ -1,0 +1,2 @@
+# Evidence files are oracles compared byte-for-byte; never convert line endings.
+evidence/** -text

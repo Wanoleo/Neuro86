@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Zip,[Parameter(Mandatory)][string]$QaDirectory,[Parameter(Mandatory)][string]$ExpectedExeHash)
+param([Parameter(Mandatory)][string]$Zip,[Parameter(Mandatory)][string]$QaDirectory,[Parameter(Mandatory)][string]$ExpectedExeHash,[string]$KeysCom='')
 # Extract an unmodified candidate ZIP into a fresh path containing spaces,
 # verify every MANIFEST.SHA256 entry, then run the unmodified launcher:
 #  1 success: DOSBOX_EXE is a test proxy that starts the installed DOSBox
@@ -9,11 +9,21 @@ $ErrorActionPreference='Stop'
 $root=(Get-Location).Path
 $qa=Join-Path $root $QaDirectory
 if (Test-Path -LiteralPath $qa) {throw 'Use a fresh QA directory'}
+# Test tools: proxy compiled from tests/qaproxy.cs with the in-box .NET Framework
+# compiler; EXITKEYS.COM from a verified stage (-KeysCom, built from tests/exitkeys.asm
+# by the regression). Without -KeysCom the historical tool folder is used.
 $tools='build/Unmodified launcher audit with spaces'
 New-Item -ItemType Directory $qa | Out-Null
-Copy-Item -LiteralPath "$tools/proxy.exe" $qa
 New-Item -ItemType Directory "$qa/keys" | Out-Null
-Copy-Item -LiteralPath "$tools/keys/EXITKEYS.COM" "$qa/keys"
+if ($KeysCom) {
+    $csc=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    & $csc /nologo "/out:$qa\proxy.exe" tests\qaproxy.cs
+    if ($LASTEXITCODE) {throw 'qaproxy compilation failed'}
+    Copy-Item -LiteralPath $KeysCom "$qa/keys/EXITKEYS.COM"
+} else {
+    Copy-Item -LiteralPath "$tools/proxy.exe" $qa
+    Copy-Item -LiteralPath "$tools/keys/EXITKEYS.COM" "$qa/keys"
+}
 $ext=Join-Path $qa 'extracted package'
 Expand-Archive -LiteralPath $Zip -DestinationPath $ext
 $results=@()

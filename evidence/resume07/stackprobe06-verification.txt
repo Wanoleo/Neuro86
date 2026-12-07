@@ -1,0 +1,54 @@
+﻿PASS: T03 terminal journeys match the independent transcript (UI, EOF, keyboard console)
+PASS: 11 failed loads, 3 failed saves, unchanged files and active model, round trip with backup
+PASS: MVP regression and signed 2D fixture.
+PASS: 500 digit scores, 50 predictions and tie flags, confusion matrix, epochs, held-out accuracy, blank/tie checks.
+PASS: independently located chart/plot markers and grid state pixels
+PASS: freshly generated independent reference outputs
+PASS: 40 desktop states, training metrics, heatmap cells, drawing, storage, silent output and default launch/exit
+PASS: six reference epochs through step entry and 27 extended graphical states
+PASS: training-point markers, parameter panel, sample count and synthetic notice
+PASS: 8 decision-boundary pixels match independent model (8, 4, -1)
+PASS: integrated Mode 12h fill and mode-restoration diagnostic
+PASS: integrated dashboard selection and real gate-screen handoff
+PASS: Mode 12 guest batches include keyboard navigation, multi-module, step/reset, signed-edit, two-process storage and malformed-model recovery journeys
+PASS: eight actual training markers and boundary samples match independent weights (8, 4, -1)
+PASS: reconstructed plot_2d.png, plot_table.png
+PASS: reconstructed digit_studio.png, digit_weights.png
+PASS: empty and trained frames; 10 visible AND curve points match independent epoch reference (coincident points overlap)
+PASS: empty state and all 100 colour-coded cells match independent 50-sample diagonal reference
+PASS: empty and trained inspector frames captured; guest checks actual update components
+PASS: empty and populated model-manager frames captured; guest checks save/load round-trip and hit boundaries
+PASS: actual 640x480 help frame contains four panel borders
+PASS gate score +32767 model: "98301" exact at (370,418)
+PASS gate score after real update: "-98301" exact at (370,418)
+PASS inspector Sum: "-98304" exact at (520,234)
+PASS inspector Bias part: "-32768" exact at (520,132)
+PASS inspector W1*X1 part: "-32768" exact at (520,166)
+PASS inspector W2*X2 part: "-32768" exact at (520,200)
+PASS digit score 0: "-2147483648" exact at (578,190)
+PASS digit bar 0: bar 72 px for -2147483648
+PASS digit score 1: "2147483647" exact at (578,208)
+PASS digit bar 1: bar 72 px for 2147483647
+PASS digit score 2: "-32768" exact at (578,226)
+PASS digit bar 2: bar 72 px for -32768
+PASS digit score 3: "32768" exact at (578,244)
+PASS digit bar 3: bar 72 px for 32768
+PASS digit score 4: "0" exact at (578,262)
+PASS digit bar 4: bar 0 px for 0
+PASS digit score 5: "-1" exact at (578,280)
+PASS digit bar 5: bar 2 px for -1
+PASS digit score 6: "1" exact at (578,298)
+PASS digit bar 6: bar 2 px for 1
+PASS digit score 7: "98301" exact at (578,316)
+PASS digit bar 7: bar 72 px for 98301
+PASS digit score 8: "-98304" exact at (578,334)
+PASS digit bar 8: bar 72 px for -98304
+PASS digit score 9: "-59" exact at (578,352)
+PASS digit bar 9: bar 72 px for -59
+PASS legacy inspector score: "-98304" decoded from Mode 13h frame with the guest BIOS font
+PASS legacy inspector Sum: "-98304" decoded from Mode 13h frame with the guest BIOS font
+PASS: GFXB12 extreme loaded-model, update-trace and 32-bit digit-score frames
+PASS: six distinct navigation icon locations contain their expected graphics
+PASS: actual 640x480 VGA frames, six-card geometry, palette and focus transition
+PASS: scripted INT 33h mouse journey (cards, buttons, nodes, canvas, sidebar, back, exit dialog, repeat clicks) and 32-bit graphics boundary frames
+PASS: Mode 12 2D input, plot mapping, independent digit scores and bias display

@@ -20,3 +20,9 @@ Thumbs.db
 # Local configuration and secrets
 .env
 .env.*
+# Retained evidence (including DOS logs, maps and listings) is versioned:
+# verifiers compare against it. Only build/ is disposable.
+!evidence/**
+# Markers from running the stage template build.bat in the repository root
+/FAIL.TAG
+/PASS.TAG
