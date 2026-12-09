@@ -13,9 +13,11 @@ dg12_tr_ok:
  ; Completion is always reported: trained (converged or epoch limit) or
  ; stopped by Esc, with the epoch count shown in the prediction panel.
  mov dg12Msg,3
+ mov dg12Stopped,0
  cmp uiCancel,1
  jne dg12_tr_done
  mov dg12Msg,4
+ mov dg12Stopped,1
 dg12_tr_done:
  ret
 dg12_do_train endp
@@ -295,29 +297,29 @@ dg12_progress proc near
  push ds
  push es
  mov cx,361
- mov dx,108
+ mov dx,112
  mov bx,262
- mov bp,45
+ mov bp,41
  mov al,1
  call c12_rect
  jc dg12_progress_bad
  mov si,offset dg12Training
  mov cx,372
- mov dx,112
+ mov dx,116
  mov bx,1
  mov al,14
  call c12_text
  jc dg12_progress_bad
  mov ax,dEpoch
- mov cx,480
- mov dx,112
+ mov cx,500
+ mov dx,116
  mov bx,0f01h
  call c12_number
  jc dg12_progress_bad
  mov si,offset dg12EscStops
- mov cx,552
- mov dx,113
- xor bx,bx
+ mov cx,544
+ mov dx,116
+ mov bx,1
  mov al,7
  call c12_text
  jc dg12_progress_bad
@@ -325,14 +327,14 @@ dg12_progress proc near
  jbe dg12_progress_done
  mov si,offset dg12PrevMist
  mov cx,372
- mov dx,132
+ mov dx,134
  mov bx,1
  mov al,7
  call c12_text
  jc dg12_progress_bad
  mov ax,dMist
- mov cx,500
- mov dx,132
+ mov cx,524
+ mov dx,134
  mov bx,0f01h
  call c12_number
  jnc dg12_progress_done

@@ -1,0 +1,19 @@
+PERF12 (tests/PERF12.ASM, diagnostic, not part of the regression): emulated time
+via INT 21h 2Ch, DOSBox Staging 0.83.0, 20000 cycles. Centiseconds for 5 calls
+each. DA dashboard full repaint, GG gate, PP 2D, DD digit studio; DT digit
+training to convergence, GT gate AND training, PT 2D training (below timer
+resolution). Timer resolution ~5.5 cs. Candidate 04 source = git a6b5592,
+built and run in the same session, interleaved with candidate 05.
+
+                 DA   GG   PP   DD   DT   GT   PT
+candidate 04     33   33   33   44   82   6    0   (run 1)
+candidate 05     33   38   33   44   88   6    0   (run 1)
+candidate 04     33   33   33   44   83   5    0   (run 2)
+candidate 05     33   38   33   44   88   6    0   (run 2)
+
+Full repaints of the dashboard, 2D and digit screens are unchanged. A full
+Gate Lab repaint costs ~1 ms more (5 cs over 5 repaints): the diagram now
+shows live w1, w2, b, z and y and the cap field moved into the results
+panel. Digit training to convergence is about 7% slower (88 vs 82-83 cs for
+5 trainings), from the larger per-epoch progress overlay. Incremental redraws (no shell clear, cells
+and fields only) are preserved; INTER12 cases A-J prove incremental == full.

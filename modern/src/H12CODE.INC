@@ -54,7 +54,8 @@ h12_row:
  add ax,140
  mov h12Y,ax
  mov dx,ax
- mov cx,174
+ add dx,4
+ mov cx,184
  mov ax,h12Row
  mov bx,0b01h
  call c12_number
@@ -69,7 +70,8 @@ h12_col:
  cmp h12Row,0
  jne h12_skip_heading
  mov cx,ax
- mov dx,120
+ add cx,7
+ mov dx,122
  mov ax,h12Col
  mov bx,0b01h
  call c12_number
@@ -100,7 +102,7 @@ h12_colour:
  mov cx,h12X
  add cx,7
  mov dx,h12Y
- add dx,6
+ add dx,4
  mov bx,0f01h
  call c12_number
  jc h12_bad
@@ -146,6 +148,49 @@ h12_rate:
  mov dx,184
  mov bx,0a02h
  call c12_number
+ jc h12_bad
+ ; Colour legend: samples per cell.
+ mov si,offset h12LegHead
+ mov cx,464
+ mov dx,232
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc h12_bad
+ mov h12Col,0
+h12_leg:
+ mov ax,h12Col
+ mov bx,26
+ mul bx
+ add ax,464
+ mov h12X,ax
+ mov cx,h12X
+ mov dx,253
+ mov bx,20
+ mov bp,20
+ mov al,8
+ mov bx,h12Col
+ mov ah,h12Colors[bx]
+ mov bx,20
+ call c12_panel
+ jc h12_bad
+ mov ax,h12Col
+ mov cx,h12X
+ add cx,6
+ mov dx,280
+ mov bx,0f01h
+ call c12_number
+ jc h12_bad
+ inc h12Col
+ cmp h12Col,6
+ jb h12_leg
+ mov si,offset h12Plus
+ mov cx,h12X
+ add cx,14
+ mov dx,280
+ mov bx,1
+ mov al,15
+ call c12_text
  jc h12_bad
  mov si,offset h12Synthetic
  mov cx,168

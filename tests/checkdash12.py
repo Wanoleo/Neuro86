@@ -5,7 +5,7 @@ import sys
 p=Path(sys.argv[1]); out=Path(sys.argv[2]); out.mkdir(parents=True,exist_ok=True)
 assert (p/'ATTR.BIN').read_bytes()==bytes(range(16))
 pal=(p/'PALETTE.BIN').read_bytes(); assert len(pal)==48
-expected=bytes([2,5,8,4,9,13,14,48,29,6,14,18,48,16,19,29,20,40,43,32,15,36,41,45,10,16,20,6,15,19,15,51,32,8,49,54,55,23,23,40,28,49,59,46,22,55,58,60])
+expected=bytes([3,5,8,5,9,14,14,48,29,6,14,18,48,16,19,29,20,40,43,32,15,37,40,45,10,16,20,6,15,19,18,55,32,8,52,59,61,28,28,40,28,49,62,47,9,60,61,62])
 assert pal==expected
 frames=[]
 for prefix in ('P','Q'):

@@ -1,0 +1,33 @@
+﻿process   observed  static-app  static-at-INT  observed-minus-app
+NEURO86T        38          94            100                 -56
+NEURO86D        40          94            100                 -54
+NEURO86V        40          94            100                 -54
+NEURO86G        46          94            100                 -48
+NEURO86         40          94            100                 -54
+NEURO86S        36          94            100                 -58
+NEURO86Q        46          94            100                 -48
+NEURO86Z        60          94            100                 -34
+NEURO86X        92          94            100                  -2
+P12TEST         80          80             82                   0
+DG12TEST        86          90             96                  -4
+A12TEST         62          88             94                 -26
+H12TEST         62          88             94                 -26
+I12TEST         62          88             94                 -26
+F12TEST         96          88             94                   8
+Q12TEST         62          62             50                   0
+G12RES          96          90             96                   6
+NAV12           86          94            132                  -8
+J12TEST         92          94            132                  -2
+EDIT12          90          94            132                  -4
+STORE12S        88          88            126                   0
+STORE12L        82          88            126                  -6
+STORE12B        82          88            126                  -6
+DRAW12          90          94            132                  -4
+GFXB12          82          90             96                  -8
+MOUSE12         98          94            108                   4
+DASH12          54          50             50                   4
+INTER12        110          98            136                  12
+FONT12          60          60             46                   0
+48 DOS processes; maximum observed 110 of 1024 bytes; observed headroom 914 bytes
+largest observed excess over proven application depth: 12 bytes (interrupt/BIOS/DOS/emulator frames)
+PASS: every expected process reported a watermark within its static bound plus 64-byte interrupt allowance

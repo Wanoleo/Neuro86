@@ -17,7 +17,7 @@ EXPECTED = {'NEURO86T': 1, 'NEURO86D': 20, 'NEURO86V': 1, 'NEURO86G': 1, 'NEURO8
             'P12TEST ': 1, 'DG12TEST': 1, 'A12TEST ': 1, 'H12TEST ': 1, 'I12TEST ': 1,
             'F12TEST ': 1, 'Q12TEST ': 1, 'G12RES  ': 1, 'NAV12   ': 1, 'J12TEST ': 1,
             'EDIT12  ': 1, 'STORE12S': 1, 'STORE12L': 1, 'STORE12B': 1, 'DRAW12  ': 1,
-            'GFXB12  ': 1, 'MOUSE12 ': 1, 'DASH12  ': 1, 'INTER12 ': 1}
+            'GFXB12  ': 1, 'MOUSE12 ': 1, 'DASH12  ': 1, 'INTER12 ': 1, 'FONT12  ': 1}
 # Consistency allowance for emulator BIOS/DOS handler frames and nested
 # hardware interrupts above the deepest application INT site.  Exceeding it
 # indicates stack use that the static model does not explain.

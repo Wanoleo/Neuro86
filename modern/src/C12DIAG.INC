@@ -25,7 +25,7 @@ c12_diagnostic proc near
  mov si,offset c12DiagText
  call c12_text
  jc c12_diagnostic_bad
- cmp c12TextWidth,63
+ cmp c12TextWidth,56
  jne c12_diagnostic_bad
  mov ax,8000h
  mov bx,0f02h
@@ -33,7 +33,7 @@ c12_diagnostic proc near
  mov dx,32
  call c12_number
  jc c12_diagnostic_bad
- cmp c12TextWidth,54
+ cmp c12TextWidth,48
  jne c12_diagnostic_bad
  mov ax,5
  mov bx,13

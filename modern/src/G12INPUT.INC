@@ -519,90 +519,30 @@ g12_edit_draw proc near
  clc
  ret
 g12_ed_draw_go:
- mov cx,144
- mov dx,384
- mov bx,480
- mov bp,60
- mov al,11
- mov ah,1
- call c12_panel
+ ; Repaint only the four fields and the hint line (no full redraw).
+ call g12_param_fields
  jc g12_ed_bad
- mov si,offset g12W1
- mov cx,156
- mov dx,394
- mov bx,2
- mov al,7
- call c12_text
- jc g12_ed_bad
- mov si,offset g12W2
- mov cx,250
- mov dx,394
- call c12_text
- jc g12_ed_bad
- mov si,offset g12Bias
- mov cx,344
- mov dx,394
- call c12_text
- jc g12_ed_bad
- ; Cap field background (the label is part of the static header line).
- xor si,si
-g12_ed_field_loop:
- mov cx,g12FieldX[si]
- mov dx,g12FieldY[si]
- mov bx,g12FieldW[si]
- mov bp,g12FieldH[si]
- mov ax,si
- shr ax,1
- cmp ax,g12EdField
- mov al,0
- jne g12_ed_box
+ mov cx,150
+ mov dx,416
+ mov bx,468
+ mov bp,24
  mov al,1
-g12_ed_box:
- push ax
- call ed_draw_box
- pop ax
+ call c12_rect
  jc g12_ed_bad
- add cx,3
- mov dx,g12FieldY[si]
- add dx,4
- mov bx,g12FieldStyle[si]
- cmp al,1
- je g12_ed_active_text
- push bx
- mov bh,15
- mov ax,g12Draft[si]
- call c12_number
- pop bx
- jc g12_ed_bad
- jmp g12_ed_field_next
-g12_ed_active_text:
- call ed_draw_text
- jc g12_ed_bad
-g12_ed_field_next:
- add si,2
- cmp si,8
- jb g12_ed_field_loop
  cmp edErr,0
  je g12_ed_hint
  mov cx,156
- mov dx,420
+ mov dx,422
  call ed_draw_error
  jc g12_ed_bad
- jmp g12_ed_hint2
+ clc
+ ret
 g12_ed_hint:
  mov si,offset g12EditHint
  mov cx,156
- mov dx,420
- xor bx,bx
+ mov dx,422
+ mov bx,1
  mov al,14
- call c12_text
- jc g12_ed_bad
-g12_ed_hint2:
- mov si,offset g12EditHint2
- mov cx,156
- mov dx,432
- xor bx,bx
- mov al,7
  call c12_text
  jc g12_ed_bad
  clc

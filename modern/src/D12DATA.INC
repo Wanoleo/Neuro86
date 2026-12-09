@@ -17,14 +17,14 @@ d12Ready db 'READY',0
 d12Title db 'Laboratory overview',0
 d12Subtitle db 'Explore machine learning at the processor level.',0
 d12Footer db 'Arrows move  Enter open  H heatmap  ? help  Esc exit',0
-d12Nav0 db '01 Overview',0
-d12Nav1 db '02 Gate lab',0
-d12Nav2 db '03 2D classifier',0
-d12Nav3 db '04 Digit studio',0
-d12Nav4 db '05 Learning',0
-d12Nav5 db '06 Heatmap',0
-d12Nav6 db '07 Inspector',0
-d12Nav7 db '08 Model manager',0
+d12Nav0 db 'Overview',0
+d12Nav1 db 'Gate lab',0
+d12Nav2 db '2D classifier',0
+d12Nav3 db 'Digit studio',0
+d12Nav4 db 'Learning',0
+d12Nav5 db 'Heatmap',0
+d12Nav6 db 'Inspector',0
+d12Nav7 db 'Model manager',0
 d12H0 db 'Gate laboratory',0
 d12H1 db '2D classifier',0
 d12H2 db 'Digit studio',0
@@ -51,7 +51,7 @@ d12ExitNo db 'Cancel',0
 d12ExitEnter db 'ENTER',0
 d12ExitCancel db 'N / ESC',0
 d12Open db 'Open module',0
-d12HelpNav db '? Help / shortcuts',0
+d12HelpNav db '? Help',0
 d12ExitNav db 'Esc Exit',0
 
 d12IconRow dw 0
@@ -62,7 +62,7 @@ d12ShellFooter dw 0
 d12ShellNav dw 0
 d12AutoExit db 0
 
-d12HeaderBack db 'ESC Back',0
+d12HeaderBack db 'Esc Back',0
 ; Shared Mode 12h input layer state (ui_* in D12INPUT.INC).
 uiCursor db 0
 uiType db 0
@@ -81,6 +81,6 @@ edErr db 0
 edMin dw 0
 edMax dw 0
 edCaret db '_',0
-edErrEmpty db 'Type a number first',0
-edErrRange db 'Out of range, allowed',0
+edErrEmpty db 'Type a number',0
+edErrRange db 'Out of range',0
 edDots db '..',0

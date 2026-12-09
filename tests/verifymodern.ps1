@@ -29,12 +29,14 @@ python tests/checki12.py "$Directory/i12case" "$Directory/i12case/previews"
 if ($LASTEXITCODE) {throw 'Mode 12 inspector framebuffer failed'}
 python tests/checkf12.py "$Directory/f12case" "$Directory/f12case/previews"
 if ($LASTEXITCODE) {throw 'Mode 12 model manager framebuffer failed'}
+python tests/checkfont12.py "$Directory/fontcase" "$Directory/FONT12.ASM" "$Directory/fontcase/previews/specimen.png"
+if ($LASTEXITCODE) {throw 'Type specimen failed'}
 python tests/checkq12.py "$Directory/q12case" "$Directory/q12case/previews"
 if ($LASTEXITCODE) {throw 'Mode 12 help framebuffer failed'}
 if (!(Test-Path "$Directory/g12rcase/MODEL.DAT")) {throw 'Paused-gate resume model missing'}
-python tests/checkgfxb12.py "$Directory/gfxbcase" "$Directory/C12FONT.INC" "$Directory/gfxbcase/previews"
+python tests/checkgfxb12.py "$Directory/gfxbcase" "$Directory/fontcase/FONT.BIN" "$Directory/gfxbcase/previews"
 if ($LASTEXITCODE) {throw 'Mode 12 graphics boundary frames failed'}
-python tests/checkinter12.py "$Directory/intcase" "$Directory/C12FONT.INC" "$Directory/intcase/previews"
+python tests/checkinter12.py "$Directory/intcase" "$Directory/fontcase/FONT.BIN" "$Directory/intcase/previews"
 if ($LASTEXITCODE) {throw 'Mode 12 interaction frames (editors, idle-point screens, incremental redraw) failed'}
 'PASS: INTER12 journeys (typed parameters reach the engine, Esc stops training, type-ahead discarded, X/Y and cap validation, neuron select) and idle-point frames'
 python tests/checkdash12.py "$Directory/dashcase" "$Directory/dashcase/previews"

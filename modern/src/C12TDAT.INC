@@ -25,6 +25,9 @@ c12TextGc3 db 0
 c12TextGc4 db 0
 c12TextGc5 db 0
 c12TextGc8 db 0
-include C12FONT.INC
+c12TextBold db 0
+c12FontLoaded db 0
+c12Vga14 db 95*14 dup(0)
+c12Vga16 db 95*16 dup(0)
 c12TextWidth dw 0
 c12DiagText db 'Neuro86',0

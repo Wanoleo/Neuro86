@@ -81,40 +81,82 @@ p12_draw proc near
  mov al,7
  call c12_line
  jc p12_draw_bad
- ; Axis tick labels
+ ; Axis tick labels (every 4 units) and axis names.
  mov si,offset p12TickM8
  mov cx,188
- mov dx,334
- xor bx,bx
+ mov dx,336
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc p12_draw_bad
+ mov si,offset p12TickM4
+ mov cx,236
+ mov dx,336
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
  mov si,offset p12Tick0
- mov cx,290
- mov dx,334
- xor bx,bx
+ mov cx,289
+ mov dx,336
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc p12_draw_bad
+ mov si,offset p12TickP4
+ mov cx,332
+ mov dx,336
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
  mov si,offset p12TickP8
- mov cx,382
- mov dx,334
- xor bx,bx
+ mov cx,380
+ mov dx,336
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
  mov si,offset p12TickP8
- mov cx,174
- mov dx,132
- xor bx,bx
+ mov cx,170
+ mov dx,131
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc p12_draw_bad
+ mov si,offset p12TickP4
+ mov cx,170
+ mov dx,179
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc p12_draw_bad
+ mov si,offset p12TickM4
+ mov cx,170
+ mov dx,275
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
  mov si,offset p12TickM8
- mov cx,174
- mov dx,324
- xor bx,bx
+ mov cx,170
+ mov dx,323
+ mov bx,1
  mov al,7
+ call c12_text
+ jc p12_draw_bad
+ mov si,offset p12AxisX
+ mov cx,398
+ mov dx,227
+ mov bx,1
+ mov al,15
+ call c12_text
+ jc p12_draw_bad
+ mov si,offset p12AxisY
+ mov cx,298
+ mov dx,118
+ mov bx,1
+ mov al,15
  call c12_text
  jc p12_draw_bad
  ; Decision boundary if trained (pointEpoch != 0 and pointW+2 != 0)
@@ -284,51 +326,51 @@ p12_draw_y_value:
  call c12_line
  jc p12_draw_bad
 p12_draw_legend:
- ; Class legend at y=354 inside plot panel
- mov cx,156
- mov dx,354
+ ; Legend row (8 px spacing grid), drawn in the plot panel.
+ mov cx,154
+ mov dx,359
  mov bx,6
  mov bp,6
  mov al,12
  call c12_rect
  jc p12_draw_bad
  mov si,offset p12LegC0
- mov cx,166
- mov dx,353
- xor bx,bx
+ mov cx,163
+ mov dx,356
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
- mov cx,222
- mov dx,354
+ mov cx,227
+ mov dx,359
  mov bx,6
  mov bp,6
  mov al,10
  call c12_rect
  jc p12_draw_bad
  mov si,offset p12LegC1
- mov cx,232
- mov dx,353
- xor bx,bx
+ mov cx,236
+ mov dx,356
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
- mov c12LineX0,290
- mov c12LineX1,302
- mov c12LineY0,357
- mov c12LineY1,357
+ mov c12LineX0,300
+ mov c12LineX1,310
+ mov c12LineY0,362
+ mov c12LineY1,362
  mov al,11
  call c12_line
  jc p12_draw_bad
  mov si,offset p12LegBnd
- mov cx,306
- mov dx,353
- xor bx,bx
+ mov cx,314
+ mov dx,356
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
- mov cx,368
- mov dx,354
+ mov cx,386
+ mov dx,359
  mov bx,6
  mov bp,6
  mov al,15
@@ -336,9 +378,9 @@ p12_draw_legend:
  call c12_panel
  jc p12_draw_bad
  mov si,offset p12LegTest
- mov cx,378
- mov dx,353
- xor bx,bx
+ mov cx,395
+ mov dx,356
+ mov bx,1
  mov al,7
  call c12_text
  jc p12_draw_bad
@@ -525,7 +567,7 @@ p12_tbl_row:
  call point_score
  push dx
  push ax
- mov cx,350
+ mov cx,352
  mov dx,p12Y
  mov bx,0f01h
  call c12_number
@@ -533,7 +575,7 @@ p12_tbl_row:
  pop dx
  jc p12_tbl_bad
  call activate
- mov cx,420
+ mov cx,432
  mov dx,p12Y
  mov bx,0a01h
  call c12_number
@@ -576,14 +618,14 @@ p12_in_box:
  jc p12_in_bad
  mov si,offset p12XLbl
  mov cx,458
- mov dx,242
+ mov dx,241
  mov bx,1
  mov al,7
  call c12_text
  jc p12_in_bad
  mov si,offset p12YLbl
  mov cx,458
- mov dx,264
+ mov dx,265
  call c12_text
  jc p12_in_bad
  xor si,si
@@ -591,14 +633,14 @@ p12_in_field:
  cmp p12EditMode,0
  je p12_in_value
  ; Editing: both fields are boxes; the active one shows the typed text.
- mov cx,539
+ mov cx,546
  mov ax,si
- mov dx,22
+ mov dx,24
  mul dx
- add ax,238
+ add ax,236
  mov dx,ax
- mov bx,52
- mov bp,16
+ mov bx,56
+ mov bp,20
  xor ax,ax
  mov al,p12EditField
  cmp ax,si
@@ -608,8 +650,8 @@ p12_in_field:
 p12_in_editbox:
  call ed_draw_box
  jc p12_in_bad
- add cx,3
- add dx,4
+ add cx,4
+ add dx,5
  mov bx,1
  cmp al,1
  jne p12_in_draft
@@ -626,12 +668,12 @@ p12_in_draft:
 p12_in_value:
  mov al,coordPair[si]
  cbw
- mov cx,542
+ mov cx,550
  push ax
  mov ax,si
- mov dx,22
+ mov dx,24
  mul dx
- add ax,242
+ add ax,241
  mov dx,ax
  pop ax
  mov bx,0f01h
@@ -658,7 +700,7 @@ p12_in_next:
  call c12_text
  jc p12_in_bad
  mov ax,p12Score
- mov cx,542
+ mov cx,550
  mov dx,294
  mov bx,0f01h
  call c12_number
@@ -671,7 +713,7 @@ p12_in_next:
  call c12_text
  jc p12_in_bad
  mov ax,p12Guess
- mov cx,542
+ mov cx,550
  mov dx,316
  mov bx,0c01h
  cmp ax,1
@@ -693,14 +735,14 @@ p12_input_status:
 p12_edit_hint_draw:
  mov si,offset p12EditHint
  mov cx,456
- mov dx,340
- xor bx,bx
+ mov dx,338
+ mov bx,1
  mov al,14
  call c12_text
  jc p12_in_bad
  mov si,offset p12EditHint2
  mov cx,456
- mov dx,352
+ mov dx,354
  call c12_text
  jc p12_in_bad
  jmp p12_in_ok
@@ -710,7 +752,7 @@ p12_chk_error:
  mov si,offset p12BadInput
  mov cx,458
  mov dx,348
- xor bx,bx
+ mov bx,1
  mov al,12
  call c12_text
  jc p12_in_bad

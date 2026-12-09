@@ -4,7 +4,7 @@ This directory is an isolated copy of the existing source plus the Mode 12h feas
 
 The copied src/ now includes C12DATA.INC, C12CODE.INC and C12DIAG.INC, plus a diagnostic Z route in main.asm. All original include modules still match the preserved source. Normal user-facing mode remains 13h; this is an integration checkpoint, not a release.
 
-The copied src/ also compiles C12TDAT.INC, C12FONT.INC and C12TEXT.INC; Z checks the custom text renderer. build/modernint02 passes the original regression. The user-facing interface has not yet been migrated.
+The copied src/ also compiles C12TDAT.INC and C12TEXT.INC; Z checks the text renderer. From candidate 05 the renderer uses the VGA BIOS 8x14 and 8x16 ROM fonts, copied at run time (no font file is shipped). build/modernint02 passes the original regression. The user-facing interface has not yet been migrated.
 
 C12RDAT.INC and C12RECT.INC are also compiled into the copied source. Z checks clipped geometry; build/modernint03 passed the original regression. No redesigned screen is complete.
 

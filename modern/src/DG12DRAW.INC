@@ -1,4 +1,9 @@
-; Digit Studio Mode 12h renderer.
+; Digit Studio Mode 12h renderer (candidate 05 layout).
+; Left: 5x7 canvas (empty wells, filled cyan, amber cursor). Top right:
+; training status, derived from the model (dModel, dEpoch, dMist, stop flag).
+; Bottom right: prediction for the current canvas and the ten signed class
+; scores as bars about a zero axis (negative red, positive cyan, winner
+; green; no winner colour on a tie).
 dg12_draw proc near
  mov d12ShellTitle,offset dg12Title
  mov d12ShellSubtitle,offset dg12Subtitle
@@ -8,7 +13,6 @@ dg12_draw proc near
  jc dg12_draw_bad
  call d12_header_back
  jc dg12_draw_bad
- ; Input canvas panel (144,88) 208x288
  mov cx,144
  mov dx,88
  mov bx,208
@@ -18,13 +22,12 @@ dg12_draw proc near
  call c12_panel
  jc dg12_draw_bad
  mov si,offset dg12CanvasHead
- mov cx,158
- mov dx,98
- mov bx,1
- mov al,7
+ mov cx,156
+ mov dx,97
+ mov bx,4
+ mov al,15
  call c12_text
  jc dg12_draw_bad
- ; 5x7 grid of 30x30 cells, 4px gap (stride 34), origin (162,118)
  xor ax,ax
 dg12_cell_loop:
  call dg12_draw_cell
@@ -32,55 +35,53 @@ dg12_cell_loop:
  inc ax
  cmp ax,35
  jb dg12_cell_loop
- ; Predicted digit panel (360,88) 264x66
+ mov si,offset dg12CanvasHint
+ mov cx,156
+ mov dx,358
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc dg12_draw_bad
  mov cx,360
  mov dx,88
  mov bx,264
  mov bp,66
  mov al,8
  mov ah,1
- cmp dg12Msg,2
- jne dg12_pred_box
- mov al,11
- mov ah,3
-dg12_pred_box:
  call c12_panel
  jc dg12_draw_bad
  mov si,offset dg12PredHead
  mov cx,372
  mov dx,96
- xor bx,bx
- mov al,7
+ mov bx,4
+ mov al,15
  call c12_text
  jc dg12_draw_bad
  cmp dModel,1
- je dg12_pred_model
+ je dg12_status_model
  mov si,offset dg12NoModel
  mov cx,372
- mov dx,120
+ mov dx,118
  mov bx,1
  mov al,14
  call c12_text
  jc dg12_draw_bad
  jmp dg12_scores_panel
-dg12_pred_model:
- cmp dg12Msg,3
- jb dg12_pred_msg1
- ; Training finished (3) or was stopped with Esc (4).
+dg12_status_model:
  mov si,offset dg12DoneMsg
  mov al,10
- cmp dg12Msg,3
- je dg12_pred_done_text
+ cmp dg12Stopped,1
+ jne dg12_status_l1
  mov si,offset dg12StopMsg
  mov al,14
-dg12_pred_done_text:
+dg12_status_l1:
  mov cx,372
- mov dx,114
+ mov dx,116
  mov bx,1
  call c12_text
  jc dg12_draw_bad
  add cx,c12TextWidth
- add cx,7
+ add cx,8
  mov ax,dEpoch
  mov bx,0f01h
  call c12_number
@@ -88,106 +89,125 @@ dg12_pred_done_text:
  mov si,offset dg12ConvMsg
  mov al,10
  cmp dMist,0
- je dg12_pred_done_line2
+ je dg12_status_l2
  mov si,offset dg12CapMsg
  mov al,14
- cmp dg12Msg,3
- je dg12_pred_done_line2
+ cmp dg12Stopped,1
+ jne dg12_status_l2
  mov si,offset dg12PartMsg
-dg12_pred_done_line2:
+dg12_status_l2:
  mov cx,372
- mov dx,132
+ mov dx,134
  mov bx,1
- call c12_text
- jc dg12_draw_bad
- jmp dg12_scores_panel
-dg12_pred_msg1:
- cmp dg12Msg,1
- jne dg12_pred_chk_res
- mov si,offset dg12BlankMsg
- mov cx,372
- mov dx,120
- mov bx,1
- mov al,14
- call c12_text
- jc dg12_draw_bad
- jmp dg12_scores_panel
-dg12_pred_chk_res:
- cmp dg12Msg,2
- jne dg12_scores_panel
- mov ax,dBest
- mov cx,376
- mov dx,118
- mov bx,0b03h
- call c12_number
- jc dg12_draw_bad
- cmp dTie,1
- jne dg12_pred_unique
- mov si,offset dg12TieMsg
- mov cx,424
- mov dx,116
- mov bx,1
- mov al,14
- call c12_text
- jc dg12_draw_bad
- jmp dg12_scores_panel
-dg12_pred_unique:
- mov si,offset dg12UniqueMsg
- mov cx,424
- mov dx,114
- mov bx,1
- mov al,15
- call c12_text
- jc dg12_draw_bad
- mov si,offset dg12ConvMsg
- cmp dMist,0
- je dg12_pred_status
- mov si,offset dg12CapMsg
-dg12_pred_status:
- mov cx,424
- mov dx,132
- mov bx,1
- mov al,10
  call c12_text
  jc dg12_draw_bad
 dg12_scores_panel:
- ; Raw scores horizontal bar chart (360,162) 264x214
  mov cx,360
  mov dx,162
  mov bx,264
  mov bp,214
  mov al,8
  mov ah,1
+ cmp dg12Msg,2
+ jne dg12_pred_box
+ mov al,11
+dg12_pred_box:
  call c12_panel
  jc dg12_draw_bad
  mov si,offset dg12ScoreHead
  mov cx,372
  mov dx,170
+ mov bx,4
+ mov al,15
+ call c12_text
+ jc dg12_draw_bad
+ cmp dg12Msg,2
+ je dg12_pred_result
+ cmp dg12Msg,1
+ jne dg12_pred_none
+ mov si,offset dg12BlankMsg
+ mov cx,480
+ mov dx,171
+ mov bx,1
+ mov al,14
+ call c12_text
+ jc dg12_draw_bad
+ jmp dg12_bars
+dg12_pred_none:
+ cmp dModel,1
+ jne dg12_pred_untrained
+ mov si,offset dg12DrawHint
+ mov cx,480
+ mov dx,171
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc dg12_draw_bad
+ jmp dg12_bars
+dg12_pred_untrained:
+ mov si,offset dg12Dash
+ mov cx,480
+ mov dx,171
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc dg12_draw_bad
+ jmp dg12_bars
+dg12_pred_result:
+ cmp dTie,1
+ je dg12_pred_tie
+ mov ax,dBest
+ mov cx,480
+ mov dx,170
+ mov bx,0A02h
+ call c12_number
+ jc dg12_draw_bad
+ mov si,offset dg12UniqueMsg
+ mov cx,500
+ mov dx,171
  mov bx,1
  mov al,15
  call c12_text
  jc dg12_draw_bad
- mov si,offset dg12RawHead
- mov cx,546
- mov dx,170
- xor bx,bx
+ jmp dg12_bars
+dg12_pred_tie:
+ mov si,offset dg12TieMsg
+ mov cx,480
+ mov dx,171
+ mov bx,1
+ mov al,14
+ call c12_text
+ jc dg12_draw_bad
+dg12_bars:
+ mov si,offset dg12NegLbl
+ mov cx,406
+ mov dx,192
+ mov bx,1
  mov al,7
  call c12_text
  jc dg12_draw_bad
- ; Zero axis at x=500, y=188..366
- mov c12LineX0,500
- mov c12LineX1,500
- mov c12LineY0,188
- mov c12LineY1,366
+ mov si,offset dg12PosLbl
+ mov cx,510
+ mov dx,192
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc dg12_draw_bad
+ mov c12LineX0,470
+ mov c12LineY0,192
+ mov c12LineX1,470
+ mov c12LineY1,372
  mov al,7
  call c12_line
  jc dg12_draw_bad
  mov dg12Index,0
 dg12_score_loop:
  mov ax,dg12Index
- mov bx,18
- mul bx
- add ax,190
+ shl ax,1
+ shl ax,1
+ shl ax,1
+ shl ax,1
+ add ax,214
  mov dg12Y,ax
  mov al,7
  cmp dg12Msg,2
@@ -216,16 +236,16 @@ dg12_lbl_col:
  mov dx,word ptr dScores[bx+2]
  mov dg12Score,ax
  mov dg12ScoreHi,dx
- ; Bar width = min(|signed 32-bit score|,36)*2, at most 72 px.
+ ; Bar width = min(|signed 32-bit score|,28)*2, at most 56 px.
  or dx,dx
  js dg12_bar_neg
  jnz dg12_bar_pos_max
  or ax,ax
  jz dg12_score_val
- cmp ax,36
+ cmp ax,28
  jbe dg12_bar_pos_scale
 dg12_bar_pos_max:
- mov ax,36
+ mov ax,28
 dg12_bar_pos_scale:
  shl ax,1
  jmp dg12_bar_pos_draw
@@ -236,29 +256,26 @@ dg12_bar_neg:
  adc dx,0
  or dx,dx
  jnz dg12_bar_neg_max
- cmp ax,36
+ cmp ax,28
  jbe dg12_bar_neg_scale
 dg12_bar_neg_max:
- mov ax,36
+ mov ax,28
 dg12_bar_neg_scale:
  shl ax,1
-dg12_bar_neg_draw:
- mov cx,500
+ mov cx,470
  sub cx,ax
  mov dx,dg12Y
- add dx,2
  mov bx,ax
- mov bp,8
- mov al,8
+ mov bp,10
+ mov al,12
  call c12_rect
  jc dg12_draw_bad
  jmp dg12_score_val
 dg12_bar_pos_draw:
- mov cx,500
+ mov cx,471
  mov dx,dg12Y
- add dx,2
  mov bx,ax
- mov bp,8
+ mov bp,10
  mov al,11
  cmp dTie,0
  jne dg12_bar_pos_col
@@ -270,7 +287,7 @@ dg12_bar_pos_col:
  call c12_rect
  jc dg12_draw_bad
 dg12_score_val:
- mov al,7
+ mov al,15
  cmp dTie,0
  jne dg12_val_col
  mov bx,dg12Index
@@ -283,7 +300,7 @@ dg12_val_col:
  mov bx,ax
  mov ax,dg12Score
  mov di,dg12ScoreHi
- mov cx,578
+ mov cx,534
  mov dx,dg12Y
  call c12_wide
  jc dg12_draw_bad
@@ -319,9 +336,9 @@ dg12_btn_st:
  jb dg12_btn_loop
  ; Message line below the buttons (background area: clear it first).
  mov cx,144
- mov dx,428
+ mov dx,426
  mov bx,480
- mov bp,12
+ mov bp,16
  xor al,al
  call c12_rect
  jc dg12_draw_bad
@@ -365,7 +382,7 @@ dg12_draw_cell proc near
  mov cx,ax
  mov dx,bp
  mov al,8
- mov ah,9
+ mov ah,0
  cmp vGrid[bx],1
  jne dg12_dc_focus
  mov al,11
@@ -475,6 +492,13 @@ dg12_w_col:
  mov dx,356
  mov bx,0f02h
  call c12_number
+ jc dg12_w_bad
+ mov si,offset dg12WgtKey
+ mov cx,376
+ mov dx,358
+ mov bx,1
+ mov al,7
+ call c12_text
  jc dg12_w_bad
  clc
  ret

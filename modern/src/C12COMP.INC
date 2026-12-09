@@ -143,9 +143,9 @@ c12_btn_draw:
  or si,si
  jz c12_btn_badge_chk
  mov cx,c12BtnX
- add cx,10
+ add cx,8
  mov ax,c12BtnH
- sub ax,8
+ sub ax,9
  shr ax,1
  add ax,c12BtnY
  mov dx,ax
@@ -167,7 +167,7 @@ c12_btn_len:
  jb c12_btn_len
 c12_btn_len_done:
  mov ax,cx
- mov bx,6
+ mov bx,8
  mul bx
  mov c12TextWidth,ax
  mov si,c12BtnBadge
@@ -178,11 +178,11 @@ c12_btn_len_done:
  cmp cx,c12BtnX
  jbe c12_btn_bad
  mov ax,c12BtnH
- sub ax,7
+ sub ax,9
  shr ax,1
  add ax,c12BtnY
  mov dx,ax
- xor bx,bx
+ mov bx,1
  mov al,c12BtnBadgeCol
  call c12_text
  jc c12_btn_bad

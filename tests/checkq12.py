@@ -11,6 +11,6 @@ for y in range(480):
   data[y*640+x]=sum((1<<k) for k in range(4) if planes[k][j]&bit)
 for x,y in [(144,88),(384,88),(144,244),(384,244)]:
  assert data[y*640+x]==8,(x,y)
-pal=[v*4 for v in [2,5,8,4,9,13,14,48,29,6,14,18,48,16,19,29,20,40,43,32,15,36,41,45,10,16,20,6,15,19,15,51,32,8,49,54,55,23,23,40,28,49,59,46,22,55,58,60]]
+pal=[v*4 for v in [3,5,8,5,9,14,14,48,29,6,14,18,48,16,19,29,20,40,43,32,15,37,40,45,10,16,20,6,15,19,18,55,32,8,52,59,61,28,28,40,28,49,62,47,9,60,61,62]]
 im=Image.frombytes('P',(640,480),bytes(data)); im.putpalette(pal); im.save(out/'help.png')
 print('PASS: actual 640x480 help frame contains four panel borders')

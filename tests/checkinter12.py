@@ -1,15 +1,15 @@
-"""Host verification of the INTER12 interaction regression (candidate 04).
+"""Host verification of the INTER12 interaction regression (candidates 04-05).
 
-usage: checkinter12.py CASE_DIR FONT_INC [PREVIEW_DIR]
+usage: checkinter12.py CASE_DIR FONT_BIN [PREVIEW_DIR]
 
 The guest (tests/INTER12.ASM) checks engine state after each journey.
 This script checks what a person would have seen:
 * Knn: the screen at every idle point of the Gate Lab parameter-editing
   journey (frame nn is the screen just before scripted key nn is typed).
-  Expected text is rendered here from the font tables in C12FONT.INC and
-  compared pixel by pixel at its position, so a draft that is not shown,
-  a missing caret, a missing range message, a stale value or a corrupted
-  header fails.
+  Expected text is laid out here (tests/font12.py) from the ROM glyphs the
+  renderer copied (FONT.BIN, dumped by the FONT12 run) and compared pixel
+  by pixel at its position, so a draft that is not shown, a missing caret,
+  a missing range message, a stale value or a corrupted header fails.
 * I<c>/F<c>: the same state drawn as an interaction does (no clear) and
   as a full repaint. They must be byte-identical: anything left behind by
   a previous state (stale text, progress bars, error lines) differs.
@@ -17,28 +17,11 @@ This script checks what a person would have seen:
 from pathlib import Path
 import sys
 
-case, font_inc = Path(sys.argv[1]), Path(sys.argv[2])
+import font12
+
+case, font_bin = Path(sys.argv[1]), Path(sys.argv[2])
 preview = Path(sys.argv[3]) if len(sys.argv) > 3 else None
-text = font_inc.read_text()
-
-
-def font(name, nxt):
-    body = text.split(f'{name} label byte', 1)[1]
-    if nxt:
-        body = body.split(f'{nxt} label byte', 1)[0]
-    rows = [r.split(';', 1)[0].strip() for r in body.strip().splitlines()]
-    glyphs = [[int(n) for n in r[3:].split(',')] for r in rows if r.startswith('db')]
-    assert len(glyphs) == 95, (name, len(glyphs))
-    return glyphs
-
-
-F5 = font('c12Font5', 'c12Font6')
-# Style 3 is the 5x7 font at scale 2: every column and row doubled.
-F5X2 = [[sum(((r >> (7 - b)) & 1) * (3 << (14 - 2 * b)) for b in range(8)) for r in g for _ in (0, 1)]
-        for g in F5]
-# style: (glyphs, width, rows, advance, msb)
-STYLE = {0: (F5, 5, 7, 6, 0x80), 1: (font('c12Font6', 'c12Font8'), 6, 8, 7, 0x80),
-         2: (font('c12Font8', None), 8, 8, 9, 0x80), 3: (F5X2, 16, 14, 12, 0x8000)}
+FONTS = font12.load(font_bin)
 PAL = [0, 0, 0, 0, 0, 170, 0, 170, 0, 0, 170, 170, 170, 0, 0, 170, 0, 170, 170, 85, 0, 170, 170, 170,
        85, 85, 85, 85, 85, 255, 85, 255, 85, 85, 255, 255, 255, 85, 85, 255, 85, 255, 255, 255, 85,
        255, 255, 255]
@@ -77,15 +60,14 @@ def frame(prefix):
 def text_at(pix, name, x0, y0, s, style, colour):
     """Exact rendering of s at (x0,y0): glyph pixels in colour, all other
     pixels of the cells (including inter-character gaps) not in colour."""
-    glyphs, width, rows, advance, msb = STYLE[style]
+    lit = font12.mask(FONTS, s, x0, y0, style)
+    rows = (14 if style < 2 else 16) * (2 if style == 3 else 1)
+    top = y0 - (4 if style == 3 else 2)
     bad = 0
-    for i, ch in enumerate(s):
-        g = glyphs[ord(ch) - 32]
-        for gy in range(rows):
-            for gx in range(advance):
-                on = gx < width and bool(g[gy] & (msb >> gx))
-                if (pix[(y0 + gy) * 640 + x0 + i * advance + gx] == colour) != on:
-                    bad += 1
+    for py in range(top, top + rows):
+        for px in range(x0, x0 + font12.width(s, style)):
+            if (pix[py * 640 + px] == colour) != ((px, py) in lit):
+                bad += 1
     if bad:
         fail(f'{name}: "{s}" not rendered at ({x0},{y0}) in colour {colour} ({bad} pixels differ)')
     else:
@@ -128,44 +110,55 @@ if bytes(K[0][:38 * 640]) != bytes(K[18][:38 * 640]):
 else:
     print('PASS: dashboard header identical before and after the visit')
 
-W1, W2, BIAS, CAP = (187, 389, 58), (281, 389, 58), (391, 389, 58), (549, 68, 44)
+# Candidate 05 field boxes (x, y, w); text at (x+4, y+5), style 1.
+W1, W2, BIAS, CAP = (184, 389, 64), (296, 389, 64), (428, 389, 64), (484, 292, 56)
+
+
+def at(box):
+    return box[0] + 4, box[1] + 5
+
+
 # E: W1 editor active, value shown with a caret.
 border(K[2], 'K02 W1', *W1, 11, True)
-text_at(K[2], 'K02 W1 draft', 190, 393, '0', 2, 15)
-text_at(K[2], 'K02 caret', 199, 393, '_', 2, 11)
+text_at(K[2], 'K02 W1 draft', *at(W1), '0', 1, 15)
+text_at(K[2], 'K02 caret', at(W1)[0] + 8, at(W1)[1], '_', 1, 11)
 # Typed characters are visible while typing (original defect: invisible draft).
-text_at(K[3], 'K03 W1 draft', 190, 393, '-', 2, 15)
-text_at(K[4], 'K04 W1 draft', 190, 393, '-5', 2, 15)
-text_at(K[4], 'K04 caret', 208, 393, '_', 2, 11)
+text_at(K[3], 'K03 W1 draft', *at(W1), '-', 1, 15)
+text_at(K[4], 'K04 W1 draft', *at(W1), '-5', 1, 15)
+text_at(K[4], 'K04 caret', at(W1)[0] + 16, at(W1)[1], '_', 1, 11)
 # Tab moves focus: W2 active, W1 keeps the draft, inactive.
 border(K[5], 'K05 W2', *W2, 11, True)
 border(K[5], 'K05 W1', *W1, 11, False)
-text_at(K[5], 'K05 W1 kept', 190, 393, '-5', 2, 15)
-text_at(K[6], 'K06 W2 draft', 284, 393, '3', 2, 15)
-text_at(K[9], 'K09 Bias draft', 394, 393, '-2', 2, 15)
+text_at(K[5], 'K05 W1 kept', *at(W1), '-5', 1, 15)
+text_at(K[6], 'K06 W2 draft', *at(W2), '3', 1, 15)
+text_at(K[9], 'K09 Bias draft', *at(BIAS), '-2', 1, 15)
 border(K[10], 'K10 cap', *CAP, 11, True)
 # Out-of-range cap: draft stays, red message, editor stays open.
-text_at(K[13], 'K13 cap draft', 552, 72, '200', 1, 15)
-text_at(K[14], 'K14 cap draft kept', 552, 72, '200', 1, 15)
-text_at(K[14], 'K14 range message', 156, 420, 'Out of range, allowed 1..100', 0, 12)
+text_at(K[13], 'K13 cap draft', *at(CAP), '200', 1, 15)
+text_at(K[14], 'K14 cap draft kept', *at(CAP), '200', 1, 15)
+text_at(K[14], 'K14 range message', 156, 422, 'Out of range 1..100', 1, 12)
 border(K[14], 'K14 cap', *CAP, 11, True)
 # Backspace corrects; the message is gone.
-text_at(K[15], 'K15 cap after Backspace', 552, 72, '20', 1, 15)
+text_at(K[15], 'K15 cap after Backspace', *at(CAP), '20', 1, 15)
 if count(K[15], 12, 140, 410, 630, 440):
     fail('K15: red error text left on screen after correcting the value')
 else:
     print('PASS K15: no stale error text after Backspace')
 # Enter applies: editor closed, typed parameters on screen.
-text_at(K[16], 'K16 cap applied', 552, 72, '20', 1, 15)
+text_at(K[16], 'K16 cap applied', *at(CAP), '20', 1, 15)
 border(K[16], 'K16 cap', *CAP, 11, False)
 border(K[16], 'K16 W1', *W1, 11, False)
-text_at(K[16], 'K16 W1 applied', 190, 394, '-5', 2, 15)
-text_at(K[16], 'K16 Bias applied', 394, 394, '-2', 2, 15)
+text_at(K[16], 'K16 W1 applied', *at(W1), '-5', 1, 15)
+text_at(K[16], 'K16 Bias applied', *at(BIAS), '-2', 1, 15)
+# The diagram shows the same live parameters (w1, w2 on the wires, b).
+text_at(K[16], 'K16 diagram w1', 238, 160, '-5', 1, 11)
+text_at(K[16], 'K16 diagram w2', 238, 284, '3', 1, 11)
+text_at(K[16], 'K16 diagram b', 278, 262, '-2', 1, 11)
 # S steps one epoch from the typed model (hand trace: W1 -4, 2 mistakes).
-text_at(K[17], 'K17 W1 after step', 190, 394, '-4', 2, 15)
-text_at(K[17], 'K17 epoch', 408, 184, '1', 3, 15)
-text_at(K[17], 'K17 mistakes', 408, 256, '2', 3, 15)
-text_at(K[17], 'K17 status', 516, 256, 'Paused', 1, 14)
+text_at(K[17], 'K17 W1 after step', *at(W1), '-4', 1, 15)
+text_at(K[17], 'K17 epoch', 408, 186, '1', 3, 15)
+text_at(K[17], 'K17 mistakes', 408, 258, '2', 3, 15)
+text_at(K[17], 'K17 status', 516, 262, 'Paused', 1, 14)
 
 # ---- Partial (no-clear) redraws equal full redraws.
 cases = {'A': 'gate untrained -> trained AND, cap 9', 'B': 'gate cap editor with range error',

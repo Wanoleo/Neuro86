@@ -8,6 +8,13 @@
 - Execution and visual review used DOSBox, BIOS-injected keystrokes and actual VRAM captures. Physical 8086 execution, physical keyboard behavior, exhaustive key sequences and worst-case interrupt stack consumption were not measured.
 - Historical authorship and authenticity of each old artifact are unverified. The workspace has no .git directory. Fresh reproducibility establishes current behavior.
 
+## Candidate 05 (typography and graphics quality, 2026-12-10)
+
+- **Fonts come from the VGA BIOS.** The renderer copies the 8x14 and 8x16 ROM fonts at start-up (INT 10h AX=1130h). Under DOSBox this is DOSBox's built-in font. On real VGA hardware the card's ROM font is used, and its glyph shapes may differ slightly. The 8x14 and 8x16 metrics are fixed, so layouts do not change.
+- **Display configuration.** `output = opengl` with `shader = sharp` needs OpenGL 3.3, which the test PC provides. On a system without OpenGL, DOSBox Staging falls back to another output, and the image may be blurred again. `image_adjustments = off` removes DOSBox's CRT colour emulation, so colours match the palette targets on an sRGB display.
+- **Visual quality is judged automatically only for geometry.** Frame checkers prove exact glyph placement, colours, alignment and absence of leftovers. Whether the result looks good is the user's decision. v1.0.0 is not promoted.
+- **Benchmarks.** A full Gate Lab repaint is about 1 ms slower than candidate 04, and digit training about 7 % slower, because of the extra live values (evidence/visual05/PERF12.txt).
+
 ## Candidate 04 (repair of physical acceptance failure, 2026-12-08)
 
 - **Physical acceptance is still open.** Candidate 03 failed it (screen glitch on input, apparent training block, values could not be entered). Candidate 04 repairs the causes found (evidence/repair04/DEFECT_ANALYSIS.md). Every check of the repair is automated or used synthetic input, so the physical result is still required. v1.0.0 is not promoted.

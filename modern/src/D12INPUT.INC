@@ -878,29 +878,29 @@ ed_draw_error proc near
  cmp edErr,1
  je ed_err_text_only
  mov si,offset edErrRange
- xor bx,bx
+ mov bx,1
  mov al,12
  call c12_text
  jc ed_err_done
  add cx,c12TextWidth
- add cx,6
+ add cx,8
  mov ax,edMin
- mov bx,0c00h
+ mov bx,0c01h
  call c12_number
  jc ed_err_done
  add cx,c12TextWidth
  mov si,offset edDots
- xor bx,bx
+ mov bx,1
  mov al,12
  call c12_text
  jc ed_err_done
  add cx,c12TextWidth
  mov ax,edMax
- mov bx,0c00h
+ mov bx,0c01h
  call c12_number
  jmp ed_err_done
 ed_err_text_only:
- xor bx,bx
+ mov bx,1
  mov al,12
  call c12_text
  jmp ed_err_done

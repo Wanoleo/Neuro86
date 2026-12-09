@@ -40,39 +40,61 @@ i12_draw proc near
  mov ax,0108h
  call c12_panel
  jc i12_bad
- cmp lastUpdateValid,0
- jne i12_values
- mov si,offset i12Empty
- mov cx,160
- mov dx,144
- mov bx,1
- mov al,14
- call c12_text
- jc i12_bad
- clc
- ret
-i12_values:
+ ; Panel headings are shown in both states.
  mov si,offset i12InputHead
  mov cx,156
  mov dx,100
- mov bx,2
+ mov bx,4
  mov al,15
  call c12_text
  jc i12_bad
  mov si,offset i12SumHead
  mov cx,396
  mov dx,100
- mov bx,2
+ mov bx,4
  mov al,15
  call c12_text
  jc i12_bad
  mov si,offset i12UpdateHead
  mov cx,156
  mov dx,316
- mov bx,2
+ mov bx,4
  mov al,15
  call c12_text
+ jc i12_bad
+ cmp lastUpdateValid,0
+ jne i12_values
+ mov si,offset i12Empty
+ mov cx,160
+ mov dx,140
+ mov bx,1
+ mov al,14
+ call c12_text
  jc i12_bad
+ mov si,offset i12EmptyHint
+ mov cx,160
+ mov dx,162
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc i12_bad
+ mov si,offset i12EmptySum
+ mov cx,400
+ mov dx,140
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc i12_bad
+ mov si,offset i12EmptyUpd
+ mov cx,160
+ mov dx,350
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc i12_bad
+ clc
+ ret
+i12_values:
  mov ax,lastRow
  shr ax,1
  mov i12Values,ax
@@ -168,16 +190,47 @@ i12_sum_next:
  inc i12Index
  cmp i12Index,4
  jb i12_sum_loop
- mov si,offset i12Before
- mov cx,160
- mov dx,344
+ ; Aligned table: columns W1, W2, Bias; rows before, after and change.
+ mov si,offset i12X1W
+ mov cx,280
+ mov dx,338
  mov bx,1
  mov al,7
  call c12_text
  jc i12_bad
- mov si,offset i12After
+ mov si,offset i12X2W
+ mov cx,360
+ mov dx,338
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc i12_bad
+ mov si,offset i12Bias
+ mov cx,440
+ mov dx,338
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc i12_bad
+ mov si,offset i12BeforeLbl
  mov cx,160
- mov dx,384
+ mov dx,360
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc i12_bad
+ mov si,offset i12AfterLbl
+ mov cx,160
+ mov dx,382
+ mov bx,1
+ mov al,7
+ call c12_text
+ jc i12_bad
+ mov si,offset i12DeltaLbl
+ mov cx,160
+ mov dx,404
+ mov bx,1
+ mov al,7
  call c12_text
  jc i12_bad
  mov i12Index,0
@@ -185,20 +238,36 @@ i12_param_loop:
  mov ax,i12Index
  mov bx,80
  mul bx
- add ax,360
+ add ax,280
  mov cx,ax
- mov dx,344
  mov bx,i12Index
  shl bx,1
  mov ax,lastBefore[bx]
- mov bx,0f02h
+ mov dx,360
+ push bx
+ mov bx,0f01h
  call c12_number
+ pop bx
  jc i12_bad
- mov bx,i12Index
- shl bx,1
  mov ax,lastAfter[bx]
- mov dx,384
- mov bx,0a02h
+ mov dx,382
+ push bx
+ cmp ax,lastBefore[bx]
+ mov bx,0f01h
+ je i12_after_col
+ mov bh,0ah
+i12_after_col:
+ call c12_number
+ pop bx
+ jc i12_bad
+ mov ax,lastAfter[bx]
+ sub ax,lastBefore[bx]
+ mov dx,404
+ mov bx,0701h
+ or ax,ax
+ jz i12_delta_col
+ mov bh,0bh
+i12_delta_col:
  call c12_number
  jc i12_bad
  inc i12Index

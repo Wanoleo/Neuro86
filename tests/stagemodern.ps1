@@ -6,7 +6,7 @@ Copy-Item modern/src/* -Destination $Directory -Force
 
 Copy-Item tests/d12keys.asm,tests/d12test.bat,tests/STKPROBE.INC,tests/KEYFEED.INC -Destination $Directory
 Add-Content -Encoding ascii "$Directory/regress.bat" 'call d12test.bat'
-Copy-Item tests/P12TEST.ASM,tests/DG12TEST.ASM,tests/A12TEST.ASM,tests/H12TEST.ASM,tests/I12TEST.ASM,tests/F12TEST.ASM,tests/Q12TEST.ASM,tests/G12RES.ASM,tests/NAV12.ASM,tests/J12TEST.ASM,tests/EDIT12.ASM,tests/STORE12.ASM,tests/DRAW12.ASM,tests/GFXB12.ASM,tests/MOUSE12.ASM,tests/DASH12.ASM,tests/INTER12.ASM -Destination $Directory
+Copy-Item tests/P12TEST.ASM,tests/DG12TEST.ASM,tests/A12TEST.ASM,tests/H12TEST.ASM,tests/I12TEST.ASM,tests/F12TEST.ASM,tests/Q12TEST.ASM,tests/G12RES.ASM,tests/NAV12.ASM,tests/J12TEST.ASM,tests/EDIT12.ASM,tests/STORE12.ASM,tests/DRAW12.ASM,tests/GFXB12.ASM,tests/MOUSE12.ASM,tests/DASH12.ASM,tests/INTER12.ASM,tests/FONT12.ASM -Destination $Directory
 python tests/gfxbcases.py $Directory
 if ($LASTEXITCODE) {throw 'GFXB12 fixtures failed'}
 @('@echo off',
@@ -114,6 +114,12 @@ if ($LASTEXITCODE) {throw 'GFXB12 fixtures failed'}
   'T:\TLINK /m INTER12.OBJ,INTER12.EXE,INTER12.MAP > INTERLNK.LOG',
   'if errorlevel 1 goto fail',
   'mkdir intcase','cd intcase','..\inter12',
+  'if errorlevel 1 goto subfail','cd ..',
+  'T:\TASM /la FONT12.ASM,FONT12.OBJ,FONT12.LST > FONTASM.LOG',
+  'if errorlevel 1 goto fail',
+  'T:\TLINK /m FONT12.OBJ,FONT12.EXE,FONT12.MAP > FONTLNK.LOG',
+  'if errorlevel 1 goto fail',
+  'mkdir fontcase','cd fontcase','..\font12',
   'if errorlevel 1 goto subfail','cd ..',
   'echo PASS>MORE12.TAG','goto done',
   ':subfail','cd ..',':fail','echo FAIL>FAIL.TAG',':done') |

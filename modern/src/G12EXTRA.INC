@@ -12,22 +12,22 @@ g12_progress proc near
  push ds
  push es
  mov cx,408
- mov dx,184
+ mov dx,182
  mov bx,80
- mov bp,16
+ mov bp,32
  mov al,0
  call c12_rect
  jc g12_progress_bad
  mov ax,epoch
  mov cx,408
- mov dx,184
+ mov dx,186
  mov bx,0f03h
  call c12_number
  jc g12_progress_bad
  mov cx,516
- mov dx,184
+ mov dx,182
  mov bx,80
- mov bp,16
+ mov bp,32
  mov al,0
  call c12_rect
  jc g12_progress_bad
@@ -36,33 +36,33 @@ g12_progress proc near
  xor ax,ax
  mov al,histAcc[bx]
  mov cx,516
- mov dx,184
+ mov dx,186
  mov bx,0a03h
  call c12_number
  jc g12_progress_bad
  mov cx,408
- mov dx,256
+ mov dx,254
  mov bx,80
- mov bp,16
+ mov bp,32
  mov al,0
  call c12_rect
  jc g12_progress_bad
  mov ax,miss
  mov cx,408
- mov dx,256
+ mov dx,258
  mov bx,0f03h
  call c12_number
  jc g12_progress_bad
  mov cx,516
- mov dx,256
+ mov dx,254
  mov bx,80
- mov bp,16
+ mov bp,32
  mov al,0
  call c12_rect
  jc g12_progress_bad
  mov si,offset g12Training
  mov cx,516
- mov dx,256
+ mov dx,262
  mov bx,1
  mov al,14
  call c12_text
@@ -126,7 +126,7 @@ g12_truth_row:
  jc g12_truth_bad
  mov ax,g12Index
  and ax,1
- mov cx,249
+ mov cx,248
  mov bx,0f02h
  call c12_number
  jc g12_truth_bad
@@ -140,7 +140,8 @@ g12_truth_row:
  add bx,ax
  xor ax,ax
  mov al,tables[bx+2]
- mov cx,330
+ mov g12X,ax
+ mov cx,328
  mov dx,g12Index
  shl dx,1
  shl dx,1
@@ -153,7 +154,7 @@ g12_truth_row:
  jc g12_truth_bad
  call score
  call activate
- mov cx,447
+ mov cx,440
  mov dx,g12Index
  shl dx,1
  shl dx,1
@@ -161,9 +162,23 @@ g12_truth_row:
  shl dx,1
  shl dx,1
  add dx,160
+ ; Correct predictions green; a wrong row is red and marked.
  mov bx,0a02h
+ cmp ax,g12X
+ je g12_truth_pred
+ mov bx,0c02h
+g12_truth_pred:
  call c12_number
  jc g12_truth_bad
+ cmp bh,0ch
+ jne g12_truth_next
+ mov si,offset g12Wrong
+ mov cx,488
+ mov bx,2
+ mov al,12
+ call c12_text
+ jc g12_truth_bad
+g12_truth_next:
  inc g12Index
  cmp g12Index,4
  jb g12_truth_row

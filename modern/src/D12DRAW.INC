@@ -225,7 +225,7 @@ d12_shell_full:
  mov si,offset d12Brand
  mov cx,12
  mov dx,12
- mov bx,2
+ mov bx,4
  mov al,11
  call c12_text
  jc d12_shell_bad
@@ -239,7 +239,7 @@ d12_shell_full:
  mov si,d12ShellTitle
  mov cx,144
  mov dx,48
- mov bx,3
+ mov bx,4
  mov al,15
  call c12_text
  jc d12_shell_bad
@@ -292,14 +292,14 @@ d12_side_loop:
  mov si,offset d12HelpNav
  mov cx,12
  mov dx,400
- mov bx,0
+ mov bx,1
  mov al,7
  call c12_text
  jc d12_shell_bad
  mov si,offset d12ExitNav
  mov cx,12
  mov dx,424
- mov bx,0
+ mov bx,1
  mov al,7
  call c12_text
  jc d12_shell_bad

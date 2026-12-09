@@ -1,5 +1,13 @@
-; DS:SI printable NUL string (max 127), CX=x, DX=y, BL=style 0..3,
-; AL=colour 0..15. On success c12TextWidth is the unclipped pixel advance.
+; DS:SI printable NUL string (max 127), CX=x, DX=y of the capital-letter
+; top, BL=style, AL=colour 0..15. Styles use the VGA BIOS ROM typefaces,
+; copied once into DGROUP by c12_font_load (INT 10h AX=1130h):
+;   0, 1  body       8x14 ROM font, advance 8 (descenders to y+10)
+;   2     value      8x16 ROM font, advance 8 (descenders to y+12)
+;   3     metric     8x16 at uniform scale 2, advance 16 (caps 20 px)
+;   4     heading    8x16 smear-bold, advance 9
+; Glyph cells start 2 rows (scale 2: 4 rows) above y, so y stays the top of
+; the capitals as with the former 7/8-row fonts.
+; On success c12TextWidth is the unclipped pixel advance.
 ; Preserves general registers, DS, ES and DF; CF reports invalid input.
 ; Static DGROUP scratch makes this routine non-reentrant.
 c12_text proc near
@@ -17,43 +25,42 @@ c12_text proc near
  mov c12TextStatus,1
  cmp al,15
  ja c12_text_exit
- cmp bl,3
+ cmp bl,4
  ja c12_text_exit
  cmp cx,640
  jae c12_text_exit
  cmp dx,480
  jae c12_text_exit
+ cmp c12FontLoaded,1
+ je c12_text_fonts
+ call c12_font_load
+c12_text_fonts:
  mov c12TextColor,al
  mov c12TextX,cx
- mov c12TextY,dx
  mov c12TextStart,si
  mov c12TextScale,1
- mov c12FontBase,offset c12Font5
- mov c12FontWidth,5
- mov c12FontRows,7
- mov c12FontAdvance,6
- mov c12TextMask,0f8h
- cmp bl,0
- je c12_text_validate
- cmp bl,1
- jne c12_text_style2
- mov c12FontBase,offset c12Font6
- mov c12FontWidth,6
- mov c12FontRows,8
- mov c12FontAdvance,7
- mov c12TextMask,0fch
- jmp c12_text_validate
-c12_text_style2:
- cmp bl,2
- jne c12_text_style3
- mov c12FontBase,offset c12Font8
- mov c12FontWidth,8
- mov c12FontRows,8
- mov c12FontAdvance,9
+ mov c12TextBold,0
  mov c12TextMask,0ffh
- jmp c12_text_validate
-c12_text_style3:
+ mov c12FontWidth,8
+ mov c12FontAdvance,8
+ mov c12FontBase,offset c12Vga14
+ mov c12FontRows,14
+ sub dx,2
+ cmp bl,2
+ jb c12_text_style_set
+ mov c12FontBase,offset c12Vga16
+ mov c12FontRows,16
+ je c12_text_style_set
+ cmp bl,3
+ jne c12_text_style4
  mov c12TextScale,2
+ sub dx,2
+ jmp c12_text_style_set
+c12_text_style4:
+ mov c12TextBold,1
+ mov c12FontAdvance,9
+c12_text_style_set:
+ mov c12TextY,dx
 c12_text_validate:
  xor di,di
 c12_validate_byte:
@@ -112,6 +119,11 @@ c12_text_row:
  je c12_text_double
  mov ah,al
  xor al,al
+ cmp c12TextBold,1
+ jne c12_text_draw_row
+ mov bx,ax
+ shr bx,1
+ or ax,bx
  jmp c12_text_draw_row
 c12_text_double:
  mov bl,al
@@ -173,6 +185,53 @@ c12_text_bad:
  ret
 c12_text endp
 ; Pixel plotting changes sequencer and graphics-controller registers.
+; Copy the printable range (32..126) of the VGA BIOS 8x14 and 8x16 ROM
+; fonts into DGROUP. The ROM is read through ES as returned by INT 10h;
+; only DS (DGROUP) is written. Preserves all registers, DS, ES and DF.
+c12_font_load proc near
+ push ax
+ push bx
+ push cx
+ push dx
+ push si
+ push di
+ push bp
+ push es
+ mov ax,1130h
+ mov bh,2
+ int 10h
+ add bp,32*14
+ mov di,offset c12Vga14
+ mov cx,95*14
+c12_font_copy14:
+ mov al,es:[bp]
+ mov [di],al
+ inc bp
+ inc di
+ loop c12_font_copy14
+ mov ax,1130h
+ mov bh,6
+ int 10h
+ add bp,32*16
+ mov di,offset c12Vga16
+ mov cx,95*16
+c12_font_copy16:
+ mov al,es:[bp]
+ mov [di],al
+ inc bp
+ inc di
+ loop c12_font_copy16
+ mov c12FontLoaded,1
+ pop es
+ pop bp
+ pop di
+ pop si
+ pop dx
+ pop cx
+ pop bx
+ pop ax
+ ret
+c12_font_load endp
 c12_text_save_vga proc near
  mov dx,3c4h
  in al,dx

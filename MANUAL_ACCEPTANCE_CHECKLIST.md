@@ -1,15 +1,16 @@
-# Neuro86 — manual acceptance checklist, candidate 04
+# Neuro86 — manual acceptance checklist, candidate 05
 
-Candidate under test: `academic-package-candidate-04.zip`
-ZIP SHA-256 `1C6AD87FBA4A9771E13B281FF38C9D4F8F5CF92EEA9D1E39695A7F0B24EE3420`
-Executable `dist/NEURO86.EXE` SHA-256 `9A11D71854C17F3B37A4F521E449C305FA39940230B14AA4F15A3B9A73D2FEE8`
+Candidate under test: `academic-package-candidate-05.zip`
+ZIP SHA-256 `5BAEDF71E019C3A7F9FBA77313D8DA72D1BB00C28F9744794200A37A23F3DBF6`
+Executable `dist/NEURO86.EXE` SHA-256 `5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9`
 
-Candidate 03 failed physical acceptance:
-* The screen glitched on key and button presses.
-* Digit Studio training appeared to loop or block until Enter.
-* Weights, bias, digits and X/Y could not be entered.
+Candidate 05 keeps every candidate 04 repair. It replaces the typography, layout, palette and DOSBox display settings (evidence/VISUAL_REVIEW.md).
 
-Candidate 04 repairs the causes found (evidence/repair04/DEFECT_ANALYSIS.md). Section 2 reproduces each original defect step by step on the physical PC, and is the part that decides whether the repair worked. Automation cannot establish it. The candidate 03 checklist is preserved on the `main` branch.
+Two approvals are needed before v1.0.0 can be promoted:
+* **visual quality** (section 4);
+* **physical functionality** (sections 1–3).
+
+Candidate 04 was not physically tested, so sections 2–3 still decide whether its repairs work on the physical PC. Earlier checklists are kept: candidate 04 as MANUAL_ACCEPTANCE_CHECKLIST_CANDIDATE04.md, candidate 03 on `main`.
 
 Record what actually happened. Mark a step FAIL or NOT DONE rather than leaving it ambiguous. Note anything unexpected even if the step passed. For a FAIL, a phone photo or video of the screen is the most useful evidence.
 
@@ -25,12 +26,12 @@ Record what actually happened. Mark a step FAIL or NOT DONE rather than leaving 
 | DOSBox Staging version | |
 | Extraction folder (use one with a space in its path) | |
 
-- [ ] 0.1 In PowerShell, `Get-FileHash .\academic-package-candidate-04.zip` prints the ZIP hash above.
+- [ ] 0.1 In PowerShell, `Get-FileHash .\academic-package-candidate-05.zip` prints the ZIP hash above.
 - [ ] 0.2 After extracting, `Get-FileHash .\dist\NEURO86.EXE` prints the executable hash above.
 
 ## 1. Launch
 
-- [ ] 1.1 Double-click `RUN_NEURO86.bat`. A DOSBox window opens with the 640×480 dashboard: NEURO86 header, READY, sidebar 01–08 and six cards.
+- [ ] 1.1 Double-click `RUN_NEURO86.bat`. A DOSBox window opens with the 640×480 dashboard: NEURO86 header, READY, the sidebar (Overview … Model manager) and six cards. The text is sharp, not blurred, and the window is 4:3.
 - [ ] 1.2 **Without clicking**, move the mouse over the DOSBox window. The DOS arrow pointer is visible and follows the Windows pointer directly, with no capture click needed.
 - [ ] 1.3 Esc, then Enter: the window closes, the console does not say "did not complete successfully", and `dist\EXIT.OK` exists.
 
@@ -63,7 +64,7 @@ Start the launcher again for this section.
 
 - [ ] 2B.1 Digit Studio (D): press T once.
   - *Expected:* a progress panel appears briefly (it says "Esc stops").
-  - Then the right panel shows **"Trained, epochs: N"** and "Model converged" or "Epoch limit reached".
+  - Then the Training status panel shows **"Trained, epochs: N"** and "Model converged" or "Epoch limit reached".
   - Control returns **without pressing Enter**: arrows move the canvas cursor immediately.
 - [ ] 2B.2 Hold T for 3 seconds. *Expected:* training runs once (or once more after release at most), then returns. It never keeps restarting.
 - [ ] 2B.3 Press T and immediately press C and Enter during training.
@@ -86,19 +87,19 @@ Start the launcher again for this section.
 - [ ] 2C.1 Gate Lab: select **AND** (Left until AND is highlighted), press R to reset, then press E.
   - The W1 box turns cyan, showing the current value and a `_` caret.
   - Type `-5`: **"-5_" is visible as you type.**
-- [ ] 2C.2 Tab, type `3`; Tab, type `-2`; Tab: the cap box (top right) is active.
+- [ ] 2C.2 Tab, type `3`; Tab, type `-2`; Tab: the Epoch cap box (in the Training results panel) is active.
 - [ ] 2C.3 Type `200` and press Enter.
-  - *Expected:* red "Out of range, allowed 1..100".
+  - *Expected:* red "Out of range 1..100".
   - The editor stays open.
 - [ ] 2C.4 Backspace (shows `20`), then Enter. *Expected:*
   - the editor closes;
   - W1 −5, W2 3, Bias −2 and cap 20 are shown;
   - Status Paused, Accuracy 50.
 - [ ] 2C.5 With AND selected, press S. *Expected:* Epoch 1, Mistakes 2, W1 −4, W2 3, Bias −2. The step continues from the typed values; it does not reset them.
-- [ ] 2C.6 Click directly on the cap value (top right) and on the W2 value. Each click opens the editor on that field.
+- [ ] 2C.6 Click directly on the Epoch cap box and on the W2 box. Each click opens the editor on that field.
   - Type `0` in W2 and press Enter: zero is accepted.
   - Press E, change a value, then press Esc: the previous values are unchanged.
-- [ ] 2C.7 Press E, delete all digits of a field with Backspace, and press Enter. *Expected:* "Type a number first"; the editor stays open. Esc leaves it.
+- [ ] 2C.7 Press E, delete all digits of a field with Backspace, and press Enter. *Expected:* "Type a number"; the editor stays open. Esc leaves it.
 - [ ] 2C.8 2D classifier (P): press E. Type `-7` (visible while typing), Tab, `5`, Enter.
   - *Expected:* the test point moves to (−7, 5).
   - Then E, `9`, Enter: an out-of-range message; Esc cancels.
@@ -108,35 +109,51 @@ Start the launcher again for this section.
 ## 3. General keyboard and mouse journey
 
 - [ ] 3.1 Every dashboard card and sidebar item opens its module by click. Header "Back" and Esc return. The exit dialog's No keeps the program running and Yes exits.
-- [ ] 3.2 Gate Lab: the gate tabs, Train, Step, Reset and Truth table respond to the mouse. Clicking next to (not on) a button does nothing.
-- [ ] 3.3 Model manager (F): after training a gate, S then Enter saves and L then Enter loads. Esc at a confirmation changes nothing. A typed, unstepped model shows "Typed parameters: Step one epoch, then save."
+- [ ] 3.2 Gate Lab: the gate tabs, Train, Step epoch, Reset and Table respond to the mouse. Clicking next to (not on) a button does nothing.
+- [ ] 3.3 Model manager (F): after training a gate, S then Enter saves and L then Enter loads. Esc at a confirmation changes nothing. A typed, unstepped model shows "Typed values: Step one epoch, then save"
 - [ ] 3.4 Leave each module and come back. Then exit, restart the launcher and repeat 2B.1. No stale screen content, no garbage.
 - [ ] 3.5 Rapid mixed input for 30 seconds (keys and clicks in any module): no stuck screen, no garbage, no crash, and Esc always returns.
 
-## 4. Visual acceptance
+## 4. Visual acceptance (candidate 05)
 
-- [ ] 4.1 Every screen is readable and no text runs outside its panel. The known cosmetic deviations V1–V6 (evidence/final/VISUAL_REVIEW.md) still apply. Accept or require a fix:
+Compare with evidence/visual05/before_after in the repository: candidate 04 is on the left, candidate 05 on the right. Judge the DOSBox window at its normal size, and once maximised.
 
-| Id | Accept / Must fix | Comment |
-|---|---|---|
-| V1 font without descenders | | |
-| V2 matrix row labels high | | |
-| V3 ESC/Esc Back | | |
-| V4 wrong truth-table rows not highlighted | | |
-| V5 blank empty-inspector panels | | |
-| V6 inline inspector labels | | |
+- [ ] 4.1 **Font.**
+  - Labels are readable at normal window size.
+  - g, p, q, y and j have descenders.
+  - 0/O, 1/I/l, 5/S, 8/B and 9/g can be told apart.
+  - Negative numbers and zero are always shown, never blank.
+- [ ] 4.2 **Display.**
+  - The image is sharp (no bilinear blur), keeps 4:3, and pixels are even.
+  - Colours match the dark lab palette: background #0B1522, panels #132638, cyan accent #22D3EE.
+- [ ] 4.3 **No text outside its panel, overlapping or clipped** on any screen. If you find any, record the screen and the text.
+- [ ] 4.4 Per screen (Accept / Must fix, with a comment):
 
-- [ ] 4.2 Any other visual defect (screen, location, what is wrong): ______
+| Screen | What to look at | Accept / Must fix | Comment |
+|---|---|---|---|
+| Dashboard | title, sidebar, cards, icons, key badges | | |
+| Gate lab | diagram shows x1, x2, w1, w2, b, z, step, y; tiles; editable fields; Table with wrong rows red on XOR | | |
+| 2D classifier | axes, ticks every 4, legend; train/test/user point distinguishable; X/Y fields | | |
+| Digit studio | empty, filled and cursor cells; Training status separate from Prediction; negative scores red, tie shown | | |
+| Weights view | values readable, colour key | | |
+| Learning analytics | separate accuracy (0..100) and mistakes (0..4) scales, ticks, legend | | |
+| Heatmap | labels centred, colour legend, sample counts | | |
+| Inspector | empty state; before/after/change table aligned | | |
+| Model manager | model, storage details, buttons, saved/error notices | | |
+| Dialogs and editors | exit and save dialogs, cyan active field, caret, range errors | | |
+| Help | every line inside its card | | |
+
+- [ ] 4.5 Any other visual defect (screen, location, what is wrong): ______
 
 ## 5. Independent security review (A26)
 
-Inputs: evidence/final/SOURCE_SECURITY_AUDIT.md, evidence/repair04/securitycheck.txt, modern/src/modelio.inc and modern/RUN_NEURO86.bat. New in candidate 04: a read-only keyboard-port read (`IN AL,60h`) for held-key detection, with no OUT, and direct VGA memory writes in the text renderer.
+Inputs: evidence/final/SOURCE_SECURITY_AUDIT.md, evidence/repair04/securitycheck.txt, modern/src/modelio.inc and modern/RUN_NEURO86.bat. New in candidate 04: a read-only keyboard-port read (`IN AL,60h`) for held-key detection, with no OUT, and direct VGA memory writes in the text renderer. New in candidate 05: the ROM font copy through INT 10h AX=1130h (evidence/SECURITY_ADDENDUM_05.md).
 
 - [ ] 5.1 Reviewer name, date and verdict (accept / changes required): ______
 
 ## 6. Release decision
 
 - [ ] 6.1 Sections 1–5 have no FAIL, or each FAIL has a recorded decision.
-- [ ] 6.2 Approver and date: ______ — physical interaction defects resolved and candidate 04 approved for promotion: yes / no
+- [ ] 6.2 Approver and date: ______ — visual quality approved: yes / no; physical functionality approved: yes / no; candidate 05 approved for promotion: yes / no
 
 Return the filled checklist or per-step results. The audit is updated with exactly those results. Only after an explicit "yes" in 6.2 are Neuro86_Final_Submission.zip, its SHA-256 and the release notes produced.
