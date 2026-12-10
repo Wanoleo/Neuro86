@@ -1,2 +1,34 @@
 # Evidence files are oracles compared byte-for-byte; never convert line endings.
 evidence/** -text
+
+# ---------------------------------------------------------------------------
+# GitHub Linguist: language statistics
+#
+# The application runtime is Intel 8086 assembly: modern/src (current Mode 12h
+# release) and src (earlier Mode 13h release). TASM include files (.inc/.INC)
+# are assembly, not PHP/Pawn/C++, so the language is pinned explicitly.
+*.asm linguist-language=Assembly
+*.ASM linguist-language=Assembly
+*.inc linguist-language=Assembly
+*.INC linguist-language=Assembly
+
+# Development, build, test and verification tooling (Python, PowerShell, C#,
+# batch files, guest test harnesses), earlier snapshots and evidence. These
+# files are kept and versioned but are not part of the application runtime,
+# so they are excluded from the language statistics.
+tests/** linguist-vendored
+fixtures/** linguist-vendored
+packaging/** linguist-vendored
+prototype/** linguist-vendored
+design/** linguist-vendored
+evidence/** linguist-vendored
+modern/graphics12/** linguist-vendored
+*.bat linguist-vendored
+*.BAT linguist-vendored
+*.ps1 linguist-vendored
+*.py linguist-vendored
+*.cs linguist-vendored
+
+# Project documentation.
+docs/** linguist-documentation
+*.md linguist-documentation

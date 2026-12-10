@@ -1,59 +1,196 @@
-# Neuro86
+# Neuro86 — a machine learning laboratory in Intel 8086 assembly
 
-Neuro86 is an offline graphical machine learning laboratory written in Intel 8086 assembly. Its official interface is the 640×480 (VGA mode 12h) workstation, with keyboard and mouse control. DOS and BIOS services provide the display and input; the learners and model files run entirely inside DOSBox.
+**Neuro86 trains, runs and visualises perceptron models in pure 8086 assembly, on a 640×480 VGA graphical workstation under DOS.**
 
-## Launch (official entry point)
+No libraries, no floating point and no operating system beyond DOS and the BIOS. Every multiply, accumulate, weight update and pixel happens in hand-written 16-bit x86 code.
 
-The supported way to run Neuro86 is the packaged launcher. Extract the academic package to a writable folder, install DOSBox Staging 0.83.0 (the tested version), and double-click `RUN_NEURO86.bat`. The launcher mounts `dist` as D: and runs `RUNAPP.BAT`, which starts `NEURO86 Y`: the Mode 12h dashboard. Set `DOSBOX_EXE` if DOSBox is not in its default location. Source of the packaged launcher: `modern/RUN_NEURO86.bat`, `modern/RUNAPP.BAT`, `modern/NEURO86.CONF`; packaging script `tests/makepackage.ps1`.
+![Neuro86 dashboard](evidence/visual05/native/K00_dashboard_initial.png)
 
-Using the Mode 12h interface: arrows and Enter, or a mouse click, open a card; Esc goes back. In Gate Lab, press E or click a value to type W1, W2, Bias (−999..999) or the epoch cap (1..100). Tab moves between fields, Enter applies and Esc cancels; Train and Step then continue from the typed values. In the 2D classifier, E or a click on X/Y edits the test point (−8..8). While training runs, Esc stops it after the current epoch, and other keys are ignored. Full control list: evidence/repair04/CONTROL_INVENTORY.md.
+> **Status:** release candidate 05.
+> * Automated verification passes, with the full regression run on two byte-identical clean builds.
+> * Physical acceptance on real hardware (keyboard, mouse and display) is **pending**.
+> * No stable v1.0.0 has been released.
 
-From a DOS prompt in the folder that holds NEURO86.EXE, `NEURO86 Y` opens the same Mode 12h interface. The argument letter must be upper case: `NEURO86 y` is not recognised and opens the legacy dashboard.
+---
 
-### Direct executable (legacy behaviour)
+## Why this project exists
 
-Running `NEURO86` **without an argument** opens the historical 320×200 (VGA mode 13h) dashboard described in the table below. This is retained unchanged so that the verified executable and earlier releases stay valid. It has the same learners and model file. With the official launcher the Mode 12h interface never hands over to this legacy interface: unknown keys are ignored and every mouse target is handled inside Mode 12h. `NEURO86 D` opens the original text-mode terminal interface. The other single-letter arguments (T, V, G, S, Q, Z, X) are self-test and scripted-regression entries for the verification suite, not user modes. V, G and Q write diagnostic `*.RAW` framebuffer captures to the current folder (create-new, never overwriting).
+Machine learning libraries hide what the processor actually does. Neuro86 was built as a **Computer Organization and Assembly Language (COAL)** project to make that visible. The perceptron rule, z = b + Σ wᵢ·xᵢ, is implemented with:
+* `IMUL` for the products;
+* `ADD`/`ADC` 32-bit accumulators held in `DX:AX`;
+* sign tests for the activation;
+* overflow-checked integer updates.
 
-The root `RUN_NEURO86.bat` with `packaging/` is the launcher of the earlier Mode 13h release. It runs the bare executable from a `dist` folder beside it and is kept for that release only.
+The user can watch every one of these steps on screen: train a model from zero, step it epoch by epoch, inspect the exact update the CPU performed, and see why XOR cannot be learned by a single neuron.
 
-Legacy Mode 13h dashboard keys (bare executable):
+## Screenshots
 
-| Dashboard key | Workflow |
+These are real framebuffer captures of the running program, read from VGA memory by the guest itself, not mockups. Window-scale captures of the DOSBox window are in [evidence/visual05/window](evidence/visual05/window).
+
+| Gate laboratory | 2D linear classifier |
 |---|---|
-| G | Select a gate with Left/Right, adjust the epoch cap with −/+, and press Enter to train. Toggle inputs with 1 and 2 to see the prediction. The panel shows the active model, epoch, accuracy, weights and bias. |
-| T | Inspect the last gate training run's online mistakes and post-epoch accuracy. |
-| I | Examine the last gate update, including its score components and parameter changes. |
-| P | Train the signed 2D fixture and plot its learned decision boundary. Press V for held-out coordinates, labels, scores and predictions. |
-| D | Press R to train the ten digit neurons. Draw with arrows and Space, predict with Enter and clear with C. W shows the 35 weights and bias of a neuron; digits 0–9 select the neuron. |
-| H | View held-out accuracy and the confusion matrix. Rows are actual classes, columns are predicted classes, and each cell includes its count. |
-| F | Press S to save or L to load the active gate model. Enter confirms the operation. |
+| ![Gate lab](evidence/visual05/native/K08_gate_and_trained.png) | ![2D classifier](evidence/visual05/native/K42_2d_point_committed.png) |
+| **Digit recognition studio** | **Learning analytics** |
+| ![Digit studio](evidence/visual05/native/K60_digit_predicted.png) | ![Analytics](evidence/visual05/native/K66_analytics_trained.png) |
+| **Confusion matrix** | **CPU update inspector** |
+| ![Heatmap](evidence/visual05/native/K68_heatmap.png) | ![Inspector](evidence/visual05/native/K70_inspector_populated.png) |
+| **XOR: not linearly separable** | **Parameter editor with validation** |
+| ![XOR truth table](evidence/visual05/native/K32_xor_truth_table.png) | ![Range error](evidence/visual05/native/K20_cap_range_error.png) |
 
-Esc returns to the dashboard. From the dashboard, Esc then Enter exits and restores the entry video mode. A DOS mouse driver enables clicking dashboard cards and drawing cells. All operations have keyboard controls. The terminal interface is available with `NEURO86 D` at the DOS prompt.
+## Features
 
-Gate persistence uses MODEL.DAT with a recoverable MODEL.BAK and exclusive temporary file creation. Loading restores parameters and convergence status. The learning curves and update inspector use live training history. The digit dataset uses synthetic variations of ten 5×7 glyphs; its held-out accuracy applies to this fixture.
+| Module | What it does |
+|---|---|
+| **Gate laboratory** | Trains a perceptron on AND, OR, NAND, NOR and XOR. A live diagram shows x1, x2, w1, w2, b, z and the step output y. Train to convergence, step one epoch, or type W1, W2, Bias and the epoch cap. The truth table marks wrong predictions. |
+| **2D linear classifier** | Trains on signed coordinates (−8..8), plots the learned decision boundary, and classifies a point you type. Includes a held-out test table. |
+| **Digit recognition studio** | Ten one-vs-rest perceptrons over a 5×7 binary canvas. Draw with keyboard or mouse; the result shows signed score bars, ties and the weights of each neuron. |
+| **Learning analytics** | Accuracy and mistakes per epoch from the real training history, on separate scales. |
+| **Confusion matrix** | Held-out digit evaluation, 10×10, with a colour legend. |
+| **CPU update inspector** | The last online update: inputs, weighted parts, sum, prediction, error, and the before/after/change of every parameter. |
+| **Model manager** | Saves and loads the gate model with a checksum, a backup copy and an exclusive temporary file. |
 
-## Build and verify
+## Machine learning algorithms
 
-Use PowerShell from the project root with a new, empty staging directory. The local tools are TASM 4.1 and TLINK 7.1.30.1 in C:\TASM\BIN and DOSBox Staging in C:\Program Files\DOSBox Staging. Python is used for host fixture and verification scripts.
+All arithmetic is integer. Weights and bias are signed 16-bit values; scores are signed 32-bit.
 
-```powershell
-.\tests\stage.ps1 build\my-graphics-test
-.\tests\run.ps1 build\my-graphics-test
-.\tests\verify.ps1 build\my-graphics-test
+* **Perceptron learning rule** (online, learning rate 1, fixed sample order, all weights start at zero):
+  - score `z = b + Σ wᵢ·xᵢ`, accumulated in 32 bits with `IMUL` and `ADD/ADC` (`mac`);
+  - prediction `ŷ = 1 if z ≥ 0 else 0`, decided from the sign bit (`activate`);
+  - update `wᵢ += (y − ŷ)·xᵢ` and `b += (y − ŷ)`, with overflow detection: an overflow aborts training (`checked_add`, `jo`).
+* **Convergence:** training stops at an epoch with zero mistakes, or at the epoch cap. XOR never claims convergence.
+* **Multi-class digits:** ten one-vs-rest perceptrons with 35 binary features each. The class is the arg-max of the raw signed scores; equal top scores are reported as a tie, and blank input is rejected.
+* **Evaluation:** post-epoch accuracy, held-out accuracy and a confusion matrix, computed without updating the model.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph HW["DOS + BIOS (DOSBox or real PC)"]
+        INT10["INT 10h video BIOS<br/>mode 12h, ROM fonts"]
+        INT16["INT 16h keyboard"]
+        INT33["INT 33h mouse"]
+        INT21["INT 21h files"]
+        VGA["VGA planar memory A000h<br/>ports 3C4h / 3CEh"]
+    end
+    subgraph APP["NEURO86.EXE — 8086 assembly, small model"]
+        MAIN["main — command line, mode selection"]
+        SHELL["Shell and input<br/>d12_run, ui_wait, editors"]
+        MODS["Screens<br/>gate, 2D, digits, analytics,<br/>heatmap, inspector, manager, help"]
+        R["Renderer C12<br/>text, rectangles, panels,<br/>buttons, numbers, palette"]
+        ML["Learning engine<br/>score, train, activate, mac,<br/>digit_train, digit_predict, points"]
+        IO["Model I/O<br/>save_model, load_model"]
+    end
+    MAIN --> SHELL --> MODS
+    MODS --> R
+    MODS --> ML
+    MODS --> IO
+    R --> VGA
+    R --> INT10
+    SHELL --> INT16
+    SHELL --> INT33
+    IO --> INT21
 ```
 
-The 640×480 (Mode 12h) candidate uses the same pattern with its own scripts; each command needs a new, empty stage directory:
+**Training workflow** (Gate laboratory):
 
-```powershell
-.\tests\stagemodern.ps1 build\my-modern-test
-.\tests\runmodern.ps1 build\my-modern-test
-.\tests\verifymodern.ps1 build\my-modern-test
-python tests\stackcheck.py modern\src\main.asm modern\src
-.\tests\stagestack.ps1 build\my-stack-test
-.\tests\runmodern.ps1 build\my-stack-test
-python tests\checkstack.py build\my-stack-test
+```mermaid
+flowchart LR
+    A[Enter: train] --> B[Validate gate,<br/>cap, truth table]
+    B --> C[Epoch: for each of 4 rows]
+    C --> D["score: z = b + w1·x1 + w2·x2<br/>(32-bit DX:AX)"]
+    D --> E["activate: ŷ = z ≥ 0"]
+    E --> F{ŷ = target?}
+    F -- no --> G["update w1, w2, b<br/>overflow-checked;<br/>record for inspector"]
+    F -- yes --> H[next row]
+    G --> H
+    H --> I["epoch end: accuracy,<br/>history, progress, Esc check"]
+    I --> J{0 mistakes<br/>or cap?}
+    J -- no --> C
+    J -- yes --> K[Model valid:<br/>redraw panels only]
 ```
 
-`stackcheck.py` is the static worst-case stack proof; the stack stage repeats the whole regression with a test-only stack watermark build (`/dSTACKPROBE`). A package candidate is assembled from a verified stage with `tests\makepackage.ps1` and checked after extraction with `tests\packageqa.ps1` (pass `-KeysCom <stage>\EXITKEYS.COM` to compile the test proxy from `tests\qaproxy.cs`).
+**Rendering.** The program runs in VGA Mode 12h (640×480, 16 colours, 4 planes).
+* **Fonts:** text uses the BIOS 8×14 and 8×16 ROM fonts. They are read once at start-up through INT 10h AX=1130h and drawn with planar writes, in five styles including bold headings and 2× metrics.
+* **Redraws:** screens repaint only what changed.
+* **VGA state:** VGA registers are saved and restored around every draw, so the DOS mouse pointer stays correct.
 
-The stage contains the executable, listing, map, DOS logs and actual VGA framebuffer captures. The regression uses explicit diagnostic entry points for the original acceptance suite, runs a graphical keyboard sequence through the application dispatcher, and separately starts the no-argument executable. See docs/PROGRESS.md for the versioned evidence.
+## Technology
+
+| Role | Technology |
+|---|---|
+| **Application runtime** | **Intel 8086 assembly** (`.8086`, small memory model), 172 procedures |
+| Assembler / linker | Borland Turbo Assembler 4.1, Turbo Link 7.1 |
+| Platform | MS-DOS API (INT 21h), VGA BIOS (INT 10h), keyboard BIOS (INT 16h), mouse driver (INT 33h) |
+| Emulator used for testing | DOSBox Staging 0.83.0 |
+| Development and verification tools *(not runtime)* | Python (fixture generation, frame and stack checkers), PowerShell (build, staging, packaging), C# (a small test input proxy for package QA) |
+
+**The application itself is 100 % 8086 assembly.**
+* NEURO86.EXE is about 55 KB: 32 KB code, 22 KB data and a 1 KB stack.
+* It has no runtime dependency on Python, PowerShell, C#, a C library or any other language.
+* Those tools only build the program, generate test fixtures and check its output. Under `tests/`, `fixtures/` and `packaging/` they are marked as non-runtime for GitHub's language statistics.
+
+## Build and run it yourself (DOSBox + TASM)
+
+1. Install DOSBox Staging, and put TASM 4.1 and TLINK in a folder, for example `C:\TASM\BIN`.
+2. Start DOSBox and type the commands below. Use a path without spaces.
+
+```
+mount c D:\path\to\Neuro86-repo\modern\src
+mount t C:\TASM\BIN
+c:
+t:\tasm /la main.asm
+t:\tlink /m main.obj,neuro86.exe,main.map
+NEURO86 Y
+```
+
+* **`NEURO86 Y`** opens the 640×480 interface. The `Y` must be upper case.
+* **Controls:** arrows and Enter (or the mouse) open a module, Esc goes back, and Esc then Enter on the dashboard exits.
+* **Expected result:** the build gives exactly the verified executable, SHA-256 `5A857D5E…F1E77654CB9`.
+
+For the one-click packaged launcher, all command-line modes, and the automated test suite, see **[docs/BUILD_AND_VERIFY.md](docs/BUILD_AND_VERIFY.md)**.
+
+## Verified results (candidate 05)
+
+| Check | Result |
+|---|---|
+| Full guest regression + host verification | **PASS** on two clean builds; executables byte-identical |
+| Framebuffer checks | Text verified pixel by pixel against the ROM glyphs; incremental redraw proven identical to a full repaint in 8 interaction states |
+| Learning engine | Gate, 2D and digit results match independent references (500 digit scores, 50 predictions, confusion matrix, decision boundary) |
+| Static stack proof | Worst case 94 bytes; no unbalanced paths, recursion or indirect jumps |
+| Runtime stack watermark | 48 processes, at most 110 of 1024 bytes |
+| Security rules S1–S9 | **PASS**: 8086-only instructions, interrupt allowlist, carry-flag checks, fixed filenames, bounded reads, VGA-only port writes, no self-modifying code |
+| File handling | 11 invalid loads and 3 failed saves leave the files and the active model unchanged; backup round trip |
+| Package QA | Verified after extraction into a path with spaces; manifest of 109 files |
+
+Evidence: [evidence/visual05](evidence/visual05) (screenshots, before/after comparisons, logs) and [evidence/mode12/ACCEPTANCE_AUDIT_CURRENT.md](evidence/mode12/ACCEPTANCE_AUDIT_CURRENT.md).
+
+## Limitations
+
+* **Not physically accepted yet.** Automated tests run in DOSBox. Behaviour with a physical keyboard, mouse and display has not been confirmed for candidate 04 or 05, and no stable v1.0.0 has been published. Candidate 03 failed physical acceptance, which led to the candidate 04 repairs.
+* **Single-layer perceptrons only.** No hidden layers or backpropagation, so XOR is correctly reported as not learnable.
+* **Synthetic data.** The digit model uses synthetic 5×7 patterns, not handwriting, and its accuracy applies to that fixture only. Scores are not probabilities.
+* **Hardware font.** On real VGA hardware the font comes from the card's ROM, so glyph shapes may differ slightly; sizes and layout do not.
+* **Display settings.** The sharp display configuration needs OpenGL in DOSBox Staging.
+
+Full list: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
+## Repository structure
+
+```
+modern/src/        Application source: main.asm + 58 include files (8086 assembly)
+modern/            Launcher, DOSBox configuration, package README
+src/               Earlier Mode 13h release source (kept for traceability)
+tests/             Guest test programs (ASM) and host checkers (Python/PowerShell)
+fixtures/          Digit dataset and its generator
+packaging/         Launcher files of the earlier Mode 13h release
+docs/              Requirements, ML and UI specifications, architecture, progress log
+evidence/          Logs, framebuffer captures and audits for every release candidate
+design/, prototype/  Design references and the Mode 12h prototype
+```
+
+## Academic project
+
+* **Course:** Computer Organization and Assembly Language (COAL).
+* **Aim:** demonstrate machine learning at the level of registers, flags, interrupts and video memory.
+* **Specifications** are in `docs/`: [PRD](docs/PRD.md), [SRS](docs/SRS.md), [ML specification](docs/ML_SPEC.md), [architecture](docs/ARCHITECTURE.md) and [test plan](docs/TEST_PLAN.md).
+* **Physical test:** the checklist is [MANUAL_ACCEPTANCE_CHECKLIST.md](MANUAL_ACCEPTANCE_CHECKLIST.md).
