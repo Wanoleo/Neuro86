@@ -23,20 +23,6 @@ Machine learning libraries hide what the processor actually does. Neuro86 was bu
 
 The user can watch every one of these steps on screen: train a model from zero, step it epoch by epoch, inspect the exact update the CPU performed, and see why XOR cannot be learned by a single neuron.
 
-## Screenshots
-
-These are real framebuffer captures of the running program, read from VGA memory by the guest itself, not mockups. Window-scale captures of the DOSBox window are in [evidence/visual05/window](evidence/visual05/window).
-
-| Gate laboratory | 2D linear classifier |
-|---|---|
-| ![Gate lab](evidence/visual05/native/K08_gate_and_trained.png) | ![2D classifier](evidence/visual05/native/K42_2d_point_committed.png) |
-| **Digit recognition studio** | **Learning analytics** |
-| ![Digit studio](evidence/visual05/native/K60_digit_predicted.png) | ![Analytics](evidence/visual05/native/K66_analytics_trained.png) |
-| **Confusion matrix** | **CPU update inspector** |
-| ![Heatmap](evidence/visual05/native/K68_heatmap.png) | ![Inspector](evidence/visual05/native/K70_inspector_populated.png) |
-| **XOR: not linearly separable** | **Parameter editor with validation** |
-| ![XOR truth table](evidence/visual05/native/K32_xor_truth_table.png) | ![Range error](evidence/visual05/native/K20_cap_range_error.png) |
-
 ## Features
 
 | Module | What it does |
