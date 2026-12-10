@@ -2,7 +2,7 @@ PERF12 (tests/PERF12.ASM, diagnostic, not part of the regression): emulated time
 via INT 21h 2Ch, DOSBox Staging 0.83.0, 20000 cycles. Centiseconds for 5 calls
 each. DA dashboard full repaint, GG gate, PP 2D, DD digit studio; DT digit
 training to convergence, GT gate AND training, PT 2D training (below timer
-resolution). Timer resolution ~5.5 cs. Candidate 04 source = git a6b5592,
+resolution). Timer resolution ~5.5 cs. Candidate 04 source = git 586a275 (formerly a6b5592),
 built and run in the same session, interleaved with candidate 05.
 
                  DA   GG   PP   DD   DT   GT   PT

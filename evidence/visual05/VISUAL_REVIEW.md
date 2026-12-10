@@ -1,6 +1,6 @@
 # Candidate 05 — typography and graphics quality repair
 
-Branch `visual/candidate-05`, based on candidate 04 (`repair/candidate-04`, a6b5592).
+Branch `visual/candidate-05`, based on candidate 04 (`repair/candidate-04`, 586a275 (formerly a6b5592)).
 The learning algorithms, file format and input handling are unchanged. Candidate 03 and candidate 04 are preserved.
 
 The request referred to seven attached screenshots. They did not reach this session. The "before" evidence below is therefore candidate 04's own framebuffer, captured with the same scripted journey as candidate 05.

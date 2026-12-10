@@ -6,7 +6,7 @@ Supersedes the candidate 04 audit, kept as ACCEPTANCE_AUDIT_CANDIDATE04_SNAPSHOT
 
 | Item | Value |
 |---|---|
-| Branch | `visual/candidate-05`, from `repair/candidate-04` a6b5592 |
+| Branch | `visual/candidate-05`, from `repair/candidate-04` 586a275 (formerly a6b5592) |
 | Executable SHA-256 | 5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9, byte-identical from two fresh clean stages (build/stage05g, build/stage05h; TASM 4.1 `.8086`) |
 | Package | build/academic-package-candidate-05.zip, SHA-256 5BAEDF71E019C3A7F9FBA77313D8DA72D1BB00C28F9744794200A37A23F3DBF6 |
 | Preserved | candidate 04 (EXE 9A11D718…2FEE8, ZIP 1C6AD87F…E3420) and candidate 03 (EXE 0796EB3E…ADF64, ZIP 198CA0A2…7ED67), unchanged |
