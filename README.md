@@ -119,8 +119,14 @@ flowchart LR
 
 No batch file, Python or PowerShell is needed. The project is assumed to be at `D:\Neuro86` and TASM 4.1 / TLINK 7.1 at `C:\TASM\BIN`.
 
-1. Open DOSBox Staging (tested with 0.83.0).
-2. Type these commands:
+1. Start DOSBox Staging (tested with 0.83.0) with the project's settings. In PowerShell or the Windows Run box (Win+R):
+
+```
+"C:\Program Files\DOSBox Staging\dosbox.exe" -noprimaryconf -nolocalconf -conf D:\Neuro86\dosbox\NEURO86.CONF
+```
+
+   This gives exactly the candidate 05 environment: sharp 640×480 display, 20000 cycles, seamless mouse, and none of your personal DOSBox settings.
+2. In the DOSBox window, type:
 
 ```
 mount c D:\Neuro86
@@ -135,9 +141,10 @@ NEURO86 Y
 * `main.asm` is the entry point. TASM pulls in the 58 `.INC` files from the same folder through `include` directives.
 * The build writes `MAIN.OBJ`, `NEURO86.EXE` and `MAIN.MAP` into `src`; Git ignores them.
 * A prebuilt, verified copy is in `bin\NEURO86.EXE` (`cd \bin`, then `NEURO86 Y`).
-* For the sharp 640×480 display settings used in testing, start DOSBox with `dosbox -conf D:\Neuro86\dosbox\NEURO86.CONF`.
 
-* **`NEURO86 Y`** opens the 640×480 interface. The `Y` must be upper case.
+> **Important:** the letter after `NEURO86` must be an upper-case `Y`. `NEURO86` on its own, or `NEURO86 y`, starts the **old 320×200 dashboard** that is also built into the executable, not the candidate 05 interface. Starting DOSBox without the command in step 1 uses your personal DOSBox settings instead (slower CPU, CRT blur and colour changes, click-to-capture mouse), so the program looks and behaves differently.
+
+* **`NEURO86 Y`** opens the 640×480 candidate 05 interface.
 * **Controls:** arrows and Enter (or the mouse) open a module, Esc goes back, and Esc then Enter on the dashboard exits.
 * **Expected result:** the build gives exactly the verified executable, SHA-256 `5A857D5E…F1E77654CB9`.
 

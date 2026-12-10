@@ -16,7 +16,19 @@ The program needs no data files: the gate truth tables, the 2D points and the di
 
 ## 2. Manual build and run in DOSBox (no scripts)
 
-With the project at `D:\Neuro86` and TASM 4.1 / TLINK 7.1 in `C:\TASM\BIN`, open DOSBox and type:
+With the project at `D:\Neuro86` and TASM 4.1 / TLINK 7.1 in `C:\TASM\BIN`:
+
+**Step 1: start DOSBox with the candidate 05 settings** (PowerShell, Command Prompt or Win+R):
+
+```
+"C:\Program Files\DOSBox Staging\dosbox.exe" -noprimaryconf -nolocalconf -conf D:\Neuro86\dosbox\NEURO86.CONF
+```
+
+* `-conf` loads `dosbox/NEURO86.CONF`: OpenGL with the sharp shader, exact palette (no CRT emulation), `machine = svga_paradise`, `cpu_cycles = 20000`, `mouse_capture = seamless`.
+* `-noprimaryconf -nolocalconf` ignore your personal `dosbox-staging.conf` and any `dosbox.conf` in the current folder. This is exactly how the former launcher started DOSBox.
+* Without this command, DOSBox Staging's defaults apply (on a default install: 3000 cycles, CRT shader and colour profile, `svga_s3`, mouse captured only after a click). The program then runs about 6.7 times slower, looks blurred with shifted colours, and ignores the first mouse click.
+
+**Step 2: build and run** — in the DOSBox window, type:
 
 ```
 mount c D:\Neuro86
@@ -31,10 +43,10 @@ NEURO86 Y
 * `t:\tasm main.asm` writes `MAIN.OBJ`; TASM should report `Error messages: None`, `Warning messages: None`.
 * `t:\tlink main.obj,neuro86.exe` writes `NEURO86.EXE` and `MAIN.MAP`. These build outputs are git-ignored.
 * The result is byte-identical to `bin\NEURO86.EXE`, SHA-256 `5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9`.
-* The argument letter must be upper case: `NEURO86 y` is not recognised and opens the legacy dashboard.
+* **The argument letter must be an upper-case `Y`.** `NEURO86` with no argument, or `NEURO86 y`, is not the candidate 05 interface: it opens the historical 320×200 (Mode 13h) dashboard ("NEURAL COMPUTING LAB" with six lettered cards). The program compares the command line byte for byte (`main.asm`, `cmp word ptr ds:[81h],5920h` = " Y").
 * `NEURO86 Z` runs the built-in Mode 12h self-test and returns to the prompt (errorlevel 0 = pass).
 * To run the prebuilt copy instead: `cd \bin`, then `NEURO86 Y`.
-* All verification used DOSBox Staging 0.83.0 started with `-conf D:\Neuro86\dosbox\NEURO86.CONF` (sharp OpenGL scaling, exact palette). Other DOSBox versions or settings have not been tested.
+* All verification used DOSBox Staging 0.83.0 with `dosbox/NEURO86.CONF`. Other DOSBox versions or settings have not been tested.
 * The DOS path must not contain spaces. If the project is elsewhere, change only the first `mount` line.
 
 ## 3. Controls

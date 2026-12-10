@@ -25,12 +25,12 @@ Record what actually happened. Mark a step FAIL or NOT DONE rather than leaving 
 | DOSBox Staging version | |
 | Project folder | |
 
-- [ ] 0.1 Open DOSBox Staging with `dosbox -conf D:\Neuro86\dosbox\NEURO86.CONF` and type `mount c D:\Neuro86`, `mount t C:\TASM\BIN`, `c:`, `cd \src`, `t:\tasm main.asm`, `t:\tlink main.obj,neuro86.exe`. TASM reports no errors and no warnings.
+- [ ] 0.1 Start DOSBox Staging with exactly `"C:\Program Files\DOSBox Staging\dosbox.exe" -noprimaryconf -nolocalconf -conf D:\Neuro86\dosbox\NEURO86.CONF` (the title bar shows "20000 cycles/ms" and "seamless mouse"), then type `mount c D:\Neuro86`, `mount t C:\TASM\BIN`, `c:`, `cd \src`, `t:\tasm main.asm`, `t:\tlink main.obj,neuro86.exe`. TASM reports no errors and no warnings.
 - [ ] 0.2 In PowerShell, `Get-FileHash D:\Neuro86\src\NEURO86.EXE` prints the executable hash above.
 
 ## 1. Launch
 
-- [ ] 1.1 At the `C:\SRC>` prompt type `NEURO86 Y`. The DOSBox window shows the 640×480 dashboard: NEURO86 header, READY, the sidebar (Overview … Model manager) and six cards. The text is sharp, not blurred, and the window is 4:3.
+- [ ] 1.1 At the `C:\SRC>` prompt type `NEURO86 Y` with an **upper-case Y** (`NEURO86` alone or `NEURO86 y` opens the old 320×200 dashboard, which is not under test). The DOSBox window shows the 640×480 dashboard: NEURO86 header, READY, the sidebar (Overview … Model manager) and six cards. The text is sharp, not blurred, and the window is 4:3.
 - [ ] 1.2 **Without clicking**, move the mouse over the DOSBox window. The DOS arrow pointer is visible and follows the Windows pointer directly, with no capture click needed.
 - [ ] 1.3 Esc, then Enter: the program exits cleanly to the `C:\SRC>` prompt in text mode, with no garbage on screen.
 
