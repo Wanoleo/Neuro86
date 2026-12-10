@@ -1,6 +1,6 @@
 """Independent oracle for the T03 terminal journeys (UI.LOG, EOF.LOG, CONSOLE.LOG).
 
-The expected transcript is derived from evidence/T03/expected.txt and the input
+The expected transcript is derived from tests/expected/T03/expected.txt and the input
 scripts tests/inputs/UI.IN, EOF.IN and tests/keys.asm; training rows come from an
 independent integer perceptron (same rule as tests/reference.ps1). It does not read
 any golden guest output. Menu banners and blank lines are compared by count.

@@ -1,1 +1,0 @@
-Enter mode 13h, verify physical VGA mode via BIOS, exercise all four corners and rejected x=320,y=200,negative coordinates with video memory readback. Navigate home -> 2D plot -> home -> Esc via BIOS keyboard events. Capture actual framebuffer, verify plot points and restoration to mode 03h. Repeat full regression.

@@ -1,7 +1,0 @@
-﻿PASS manifest: 109 files match SHA-256 after extraction
-PASS executable SHA-256 5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9
-PASS unmodified extracted launcher: exit 0, fresh dist/EXIT.OK, run from tests/ working directory
-PASS missing DOSBox: exit 1, no success marker; message: DOSBox was not found. Set DOSBOX_EXE to the full path of dosbox.exe.
-PASS guest failure (test copy with a 5-byte MOV AX,4C01h/INT 21h executable): exit 1, EXIT.ERR
-PASS missing dist: exit 1; message: Neuro86 distribution is missing. Expected dist beside this launcher.
-PASS: package QA (automated; physical keyboard, mouse and display are not exercised)

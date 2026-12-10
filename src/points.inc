@@ -80,6 +80,11 @@ pt_next:
     add pointCursor,3
     cmp pointCursor,offset trainEnd
     jb pt_sample
+    cmp c12Active,1
+    jne pt_no_cancel
+    call ui_poll_cancel
+    jc pt_eval
+pt_no_cancel:
     cmp pointMiss,0
     je pt_eval
     cmp pointEpoch,100

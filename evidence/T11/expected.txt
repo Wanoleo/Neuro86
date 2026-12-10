@@ -1,3 +1,0 @@
-From fresh staging, using the documented commands and no prior build outputs: reassemble/link, rerun MVP, 2D, digit and VGA tests. Compare gate/digit expectations regenerated independently; verify every chart point and plot point in actual VRAM, inspector update, predicted and cleared grid. Inspect actual visible output. Document demo and the synthetic-only limitation.
-
-A final source audit added direct SP/DS/ES comparisons around the gate regression, explicit 2D record-count checks before reading the records, and rejection of stale runner directories. Repeat the entire documented build and regression on the updated source before release signoff.

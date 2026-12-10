@@ -1,28 +1,38 @@
-# Generated builds and temporary files
+# Build output: assemble into build/ (or anywhere outside src/), never commit it.
 build/
 *.obj
+*.OBJ
 *.map
+*.MAP
 *.lst
+*.LST
 *.zip
 *.log
+*.LOG
 *.tmp
+*.TMP
+*.TAG
+# Executables are build output, except the verified release binary.
+*.exe
+*.EXE
+!bin/NEURO86.EXE
+# Files the program writes at run time.
+MODEL.DAT
+MODEL.BAK
+EXIT.OK
+
+# Expected-output oracles (they include .LOG files) are versioned.
+!tests/expected/**
 
 # Local runtime dependencies
 DOSBox/
 DOSBox-Staging/
 
-# Editor and system files
+# Editor, system and local configuration
 .vscode/
 .idea/
+.claude/
 Thumbs.db
 .DS_Store
-
-# Local configuration and secrets
 .env
 .env.*
-# Retained evidence (including DOS logs, maps and listings) is versioned:
-# verifiers compare against it. Only build/ is disposable.
-!evidence/**
-# Markers from running the stage template build.bat in the repository root
-/FAIL.TAG
-/PASS.TAG

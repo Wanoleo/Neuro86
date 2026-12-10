@@ -1,1 +1,0 @@
-PASS: signed extrema, zero, invalid digit, extra digit and invalid character leave expected coordinates and scores

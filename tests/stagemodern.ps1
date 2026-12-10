@@ -1,7 +1,6 @@
 param([Parameter(Mandatory)][string]$Directory)
 $ErrorActionPreference='Stop'
 & ./tests/stage.ps1 $Directory
-Copy-Item modern/src/* -Destination $Directory -Force
 @('neuro86 Z > m12.log','if errorlevel 1 goto m12fail','echo PASS>M12.TAG','goto m12end',':m12fail','echo FAIL>FAIL.TAG',':m12end') | Add-Content -Encoding ascii "$Directory/regress.bat"
 
 Copy-Item tests/d12keys.asm,tests/d12test.bat,tests/STKPROBE.INC,tests/KEYFEED.INC -Destination $Directory

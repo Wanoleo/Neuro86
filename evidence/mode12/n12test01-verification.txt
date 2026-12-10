@@ -1,1 +1,0 @@
-PASS: signed decimal 0, 1, -1, 32767 and -32768 match every framebuffer pixel; invalid arguments drew nothing

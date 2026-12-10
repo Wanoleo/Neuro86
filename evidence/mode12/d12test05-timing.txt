@@ -1,1 +1,0 @@
-Dashboard first/focused redraw BIOS ticks: 4 / 5 (resolution ~55 ms)

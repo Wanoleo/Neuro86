@@ -126,6 +126,7 @@ load_model proc near
     mov miss,ax ; only the zero/nonzero status is available after loading
     mov valid,1
     mov loaded,1
+    mov lastUpdateValid,0
     mov histCount,0
     cmp byte ptr filebuf+4,2
     jne loaded_done

@@ -1,6 +1,0 @@
-
-Algorithm : SHA256
-Hash      : A961CC1DCDC7EEDD37AB739A99DC9A3AB94F0DDAA3EF20C9A0B23032FD3ED5B8
-Path      : D:\Neuro86_Codex_Specification_Pack\build\modernint06\NEURO86.EXE
-
-

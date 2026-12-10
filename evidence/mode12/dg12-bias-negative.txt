@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "D:\Neuro86_Codex_Specification_Pack\tests\checkdg12.py", line 43, in <module>
-    assert pixel == (15 if row & (128 >> gx) else 1), ('bias glyph', gx, gy, pixel)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: ('bias glyph', 2, 0, 1)

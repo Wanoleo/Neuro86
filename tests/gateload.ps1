@@ -2,13 +2,13 @@ param([Parameter(Mandatory)][string]$Directory)
 $ErrorActionPreference='Stop'
 if (Test-Path -LiteralPath $Directory) {throw 'Use a fresh test directory'}
 New-Item -ItemType Directory $Directory | Out-Null
-Copy-Item src/*,build.bat,tests/LOADTEST.INC "$Directory"
+Copy-Item src/*,tests/build.bat,tests/LOADTEST.INC "$Directory"
 $p=Join-Path $Directory 'main.asm'
 $s=Get-Content $p -Raw
 $s=$s.Replace('main proc',"include loadtest.inc`r`nmain proc")
 $s=$s.Replace('call step_test','call load_test')
 Set-Content -Encoding ascii $p $s
-$d=[byte[]](Get-Content evidence/T04/AND.BIN -AsByteStream)
+$d=[byte[]](Get-Content tests/expected/T04/AND.BIN -AsByteStream)
 $d[6]=1
 $sum=0
 $d[0..17] | ForEach-Object {$sum+=$_}

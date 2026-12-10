@@ -1,2 +1,0 @@
-# One-time kickoff
-Read AGENTS.md and all docs. Audit repository and environment, then execute the autonomous loop through all mandatory release tasks in dependency order. Use actual build and DOSBox test evidence, update PROGRESS after each task, and continue without asking for phase prompts. Stop only at documented completion or blocker conditions. Do not fabricate results or bypass permissions. Report remaining tasks and exact evidence paths when stopping. If the session ends, resume from PROGRESS with the same instructions.

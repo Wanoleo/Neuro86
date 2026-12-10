@@ -1,1 +1,0 @@
-250 distinct manifest records exactly match assembly. Per-class counts 20/5. Novel expected correct: 50

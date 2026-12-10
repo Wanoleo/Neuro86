@@ -70,7 +70,7 @@ for i in range(38400):
 diff = next(((i % 640, i // 640, a, e) for i, (a, e) in enumerate(zip(act, exp)) if a != e), None)
 assert diff is None, f'specimen pixel mismatch at {diff}'
 
-pal_src = (Path(__file__).resolve().parent.parent / 'modern/src/C12PDAT.INC').read_text()
+pal_src = (Path(__file__).resolve().parent.parent / 'src/C12PDAT.INC').read_text()
 vals = [int(v) for v in re.findall(r'\d+', pal_src.split('c12Palette', 1)[1])][:48]
 im = Image.frombytes('P', (640, 480), bytes(act))
 im.putpalette([v * 255 // 63 for v in vals])

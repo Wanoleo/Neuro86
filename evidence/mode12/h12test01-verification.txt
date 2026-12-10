@@ -1,1 +1,0 @@
-PASS: empty state and all 100 colour-coded cells match independent 50-sample diagonal reference

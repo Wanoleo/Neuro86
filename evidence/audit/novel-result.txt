@@ -1,1 +1,0 @@
-50 predictions, 50 tie flags and 500 scores matched; 50 correct.

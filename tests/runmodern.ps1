@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$Directory)
 $ErrorActionPreference='Stop'
 $stage=(Resolve-Path -LiteralPath $Directory).Path
-$conf=(Resolve-Path -LiteralPath 'packaging/NEURO86.CONF').Path
+$conf=(Resolve-Path -LiteralPath 'tests/NEURO86.CONF').Path
 if (Test-Path (Join-Path $stage ASM.LOG)) {throw 'Use fresh staging to avoid stale DOS logs or markers'}
 if (!(Test-Path "$stage/regress.bat")) {throw 'Missing regression batch'}
 $arguments='-conf "'+$conf+'" -c "mount c \"'+$stage+'\"" -c "mount t C:\TASM\BIN -ro" -c "c:" -c "call regress.bat" -c "exit"'

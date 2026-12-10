@@ -1,4 +1,0 @@
-missing-dist : PASS, exit 1
-missing-tool : PASS, exit 1
-relocated success : PASS, exit 0
-guest-failure : PASS, exit 1

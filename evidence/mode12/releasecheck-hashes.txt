@@ -1,9 +1,0 @@
-
-Algorithm : SHA256
-Hash      : 1920F841824F2464CBB2D2912E5DD7E560415EE6B202CF216C343107008F635B
-Path      : D:\Neuro86_Codex_Specification_Pack\build\releasecheck01\NEURO86.EXE
-
-Algorithm : SHA256
-Hash      : 1920F841824F2464CBB2D2912E5DD7E560415EE6B202CF216C343107008F635B
-Path      : D:\Neuro86_Codex_Specification_Pack\build\releasecheck02\NEURO86.EXE
-

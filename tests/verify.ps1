@@ -6,31 +6,31 @@ if (Test-Path "$Directory/FAIL.TAG") {throw 'Guest failure marker present'}
 foreach ($file in 'RUN.LOG','PASS.TAG','KEY.TAG') {
     if (!(Test-Path "$Directory/$file")) {throw "Missing $file"}
     # line-content comparison: checkouts may convert the goldens' CRLF to LF
-    if ((Test-Path "evidence/T05/$file") -and ((Get-Content "$Directory/$file") -join '|') -cne ((Get-Content "evidence/T05/$file") -join '|')) { throw $file }
+    if ((Test-Path "tests/expected/T05/$file") -and ((Get-Content "$Directory/$file") -join '|') -cne ((Get-Content "tests/expected/T05/$file") -join '|')) { throw $file }
 }
 function Normalize-Menu($file) {
     (Get-Content -Raw $file) -replace '(?m)^Neuro86   1 Train gate[^\r\n]*','MENU'
 }
 foreach ($file in 'UI.LOG','EOF.LOG','CONSOLE.LOG') {
-    if ((Test-Path "evidence/T05/$file") -and (Normalize-Menu "$Directory/$file") -cne (Normalize-Menu "evidence/T05/$file")) {throw $file}
+    if ((Test-Path "tests/expected/T05/$file") -and (Normalize-Menu "$Directory/$file") -cne (Normalize-Menu "tests/expected/T05/$file")) {throw $file}
 }
 python tests/checkuilog.py $Directory
 if ($LASTEXITCODE) {throw 'Terminal journey transcript differs from independent oracle'}
 python tests/checkiocases.py $Directory
 if ($LASTEXITCODE) {throw 'Model-file cases differ from independent oracle'}
-foreach ($case in (Get-ChildItem evidence/T05 -Directory).Name) {
-    foreach ($file in (Get-ChildItem "evidence/T05/$case" -File).Name) {
+foreach ($case in (Get-ChildItem tests/expected/T05 -Directory).Name) {
+    foreach ($file in (Get-ChildItem "tests/expected/T05/$case" -File).Name) {
         if ($file -eq 'RESULT.LOG') {
-            if ((Normalize-Menu "$Directory/$case/$file") -cne (Normalize-Menu "evidence/T05/$case/$file")) {throw $case}
-        } elseif ((Get-FileHash "$Directory/$case/$file").Hash -ne (Get-FileHash "evidence/T05/$case/$file").Hash) {throw "$case/$file"}
+            if ((Normalize-Menu "$Directory/$case/$file") -cne (Normalize-Menu "tests/expected/T05/$case/$file")) {throw $case}
+        } elseif ((Get-FileHash "$Directory/$case/$file").Hash -ne (Get-FileHash "tests/expected/T05/$case/$file").Hash) {throw "$case/$file"}
     }
 }
 $lines=Get-Content "$Directory/POINT.LOG" | Where-Object {$_ -match '^-?\d+ '} | ForEach-Object {$_.TrimEnd()}
-if (($lines -join '|') -cne ((Get-Content evidence/T06/expected.txt) -join '|')) {throw '2D predictions'}
+if (($lines -join '|') -cne ((Get-Content tests/expected/T06/expected.txt) -join '|')) {throw '2D predictions'}
 'PASS: MVP regression and signed 2D fixture.'
 $digit=Get-Content "$Directory/DIGIT.LOG"
 $records=$digit | Where-Object {$_ -match '^\d|^Epoch mistakes|^Held-out accuracy'} | ForEach-Object {$_.TrimEnd()}
-if (($records -join '|') -cne ((Get-Content evidence/T08/expected.txt) -join '|')) {throw 'Digit reference mismatch'}
+if (($records -join '|') -cne ((Get-Content tests/expected/T08/expected.txt) -join '|')) {throw 'Digit reference mismatch'}
 if ($digit -notcontains 'Tie and blank checks passed') {throw 'Digit inference boundary cases'}
 'PASS: 500 digit scores, 50 predictions and tie flags, confusion matrix, epochs, held-out accuracy, blank/tie checks.'
 $video=Get-Content "$Directory/VIDEO.LOG"

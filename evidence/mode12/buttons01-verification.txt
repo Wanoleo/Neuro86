@@ -1,9 +1,0 @@
-PASS: all 95 printable 8x8 glyphs match their bitmap data
-PASS: prototype normal, focused, pressed and disabled button state pixels
-PASS: VGA logical colour mapping and DAC readback
-PASS: plane sizes and independent rectangle pixel checks
-40 full-screen fills: 6 BIOS ticks, about 0.33 seconds (timer resolution ~55 ms)
-mouse reset result=0xffff, programmatic position=(160,300)
-programmatic mouse bounds: (0,0) to (639,479); card hit-edge assertions passed in guest
-10 custom seven-glyph wordmark redraws: 1 BIOS ticks, about 0.05 seconds
-10 custom 24-character 8x8 text redraws: 1 BIOS ticks, about 0.05 seconds; resolution ~55 ms

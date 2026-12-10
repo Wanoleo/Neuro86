@@ -1,5 +1,0 @@
-M1_no_cap_clear guest: PASS host: FAIL K16 cap: top edge at (549,68) has 40/40 pixels of colour 11, expected inactive | 1 failure(s)
-M2_esc_ignored guest: FAIL code7 host: (no host failures)
-M3_draft_hidden guest: PASS host: FAIL K02 W1 draft: "0" not rendered at (190,393) in colour 15 (35 pixels differ) | FAIL K02 caret: "_" not rendered at (199,393) in colour 11 (8 pixels differ) | FAIL K03 W1 draft: "-" not rendered at (190,393) in colour 15 (8 pixels differ) | FAIL K04 W1 draft: "-5" not rendered at (190,393) in colour 15 (44 pixels differ) | FAIL K04 caret: "_" not rendered at (208,393) in colour 11 (8 pixels differ) | FAIL K06 W2 draft: "3" not rendered at (284,393) in colour 15 (30 pixels differ) | FAIL K09 Bias draft: "-2" not rendered at (394,393) in colour 15 (35 pixels differ) | FAIL K13 cap draft: "200" not rendered at (552,72) in colour 15 (73 pixels differ) | FAIL K14 cap draft kept: "200" not rend
-M4_typeahead guest: FAIL code9 host: (no host failures)
-M5_typed_reset guest: FAIL code5 host: FAIL K17 W1 after step: "-4" not rendered at (190,394) in colour 15 (47 pixels differ)

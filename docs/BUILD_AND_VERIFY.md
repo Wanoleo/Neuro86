@@ -1,22 +1,43 @@
 # Build, run and verify — technical reference
 
-This document holds the detailed operating and verification instructions that were formerly in the README. The README is now the project overview.
+The README is the project overview. This document has the detailed build, run and verification instructions.
 
-## 1. Packaged launcher (official entry point)
+## 1. Project layout
 
-The supported way to run Neuro86 is the packaged launcher:
-1. Extract the academic package to a writable folder.
-2. Install DOSBox Staging 0.83.0, the tested version.
-3. Double-click `RUN_NEURO86.bat`.
+| Path | Contents |
+|---|---|
+| `src/main.asm` | Entry point (`.8086`, `.model small`, `.stack 400h`) |
+| `src/*.INC`, `src/*.inc` | The 58 include files TASM pulls in; all must stay in the same folder as `main.asm` |
+| `bin/NEURO86.EXE` | Verified build of `src/` |
+| `dosbox/NEURO86.CONF` | DOSBox Staging display settings (sharp 640×480, exact palette) |
+| `tests/` | Automated verification only; not needed to build or run the program |
 
-What the launcher does:
-* It mounts `dist` as D: and runs `RUNAPP.BAT`, which starts `NEURO86 Y`, the Mode 12h dashboard.
-* If DOSBox is not in its default location, set `DOSBOX_EXE`.
-* It needs `dist` beside it. The copies in the repository root and in `modern/` are templates and report "distribution is missing".
+The program needs no data files: the gate truth tables, the 2D points and the digit dataset are assembled into the executable. At run time it creates `MODEL.DAT` / `MODEL.BAK` (saved gate model) in the current folder.
 
-Its sources are:
-* `modern/RUN_NEURO86.bat`, `modern/RUNAPP.BAT` and `modern/NEURO86.CONF`;
-* packaging script `tests/makepackage.ps1`.
+## 2. Manual build and run in DOSBox (no scripts)
+
+With the project at `D:\Neuro86` and TASM 4.1 / TLINK 7.1 in `C:\TASM\BIN`, open DOSBox and type:
+
+```
+mount c D:\Neuro86
+mount t C:\TASM\BIN
+c:
+cd \src
+t:\tasm main.asm
+t:\tlink main.obj,neuro86.exe
+NEURO86 Y
+```
+
+* `t:\tasm main.asm` writes `MAIN.OBJ`; TASM should report `Error messages: None`, `Warning messages: None`.
+* `t:\tlink main.obj,neuro86.exe` writes `NEURO86.EXE` and `MAIN.MAP`. These build outputs are git-ignored.
+* The result is byte-identical to `bin\NEURO86.EXE`, SHA-256 `5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9`.
+* The argument letter must be upper case: `NEURO86 y` is not recognised and opens the legacy dashboard.
+* `NEURO86 Z` runs the built-in Mode 12h self-test and returns to the prompt (errorlevel 0 = pass).
+* To run the prebuilt copy instead: `cd \bin`, then `NEURO86 Y`.
+* All verification used DOSBox Staging 0.83.0 started with `-conf D:\Neuro86\dosbox\NEURO86.CONF` (sharp OpenGL scaling, exact palette). Other DOSBox versions or settings have not been tested.
+* The DOS path must not contain spaces. If the project is elsewhere, change only the first `mount` line.
+
+## 3. Controls
 
 **Mode 12h controls**
 
@@ -31,40 +52,19 @@ Its sources are:
 
 In Gate Lab, Train and Step continue from the typed values.
 
-Full control list: evidence/repair04/CONTROL_INVENTORY.md.
+Full control list: [CONTROLS.md](CONTROLS.md).
 
-**From a DOS prompt** in the folder that holds NEURO86.EXE, `NEURO86 Y` opens the same Mode 12h interface. The argument letter must be upper case: `NEURO86 y` is not recognised and opens the legacy dashboard.
-
-## 2. Manual build with TASM (no scripts)
-
-Inside DOSBox, with `C:\TASM\BIN` holding TASM 4.1 and TLINK 7.1:
-
-```
-mount c D:\path\to\Neuro86-repo\modern\src
-mount t C:\TASM\BIN
-c:
-t:\tasm /la main.asm
-t:\tlink /m main.obj,neuro86.exe,main.map
-NEURO86 Y
-```
-
-* The DOS path must not contain spaces.
-* Building inside `modern\src` writes `MAIN.OBJ`, `MAIN.LST` and `MAIN.MAP` there. These are git-ignored, but you can copy the folder elsewhere first.
-* A clean build gives NEURO86.EXE SHA-256 `5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9` (candidate 05).
-
-`tests/consolidate.py modern/src NEURO86.ASM` writes the single-file edition used for the academic submission, and assembles to the same executable.
-
-## 3. Direct executable (legacy behaviour)
+## 4. Other command-line modes
 
 | Command | What it opens |
 |---|---|
+| `NEURO86 Y` | The 640×480 (VGA mode 12h) interface — the application |
 | `NEURO86` (no argument) | The historical 320×200 (VGA mode 13h) dashboard, table below |
 | `NEURO86 D` | The original text-mode terminal interface |
 | `NEURO86 T`, `V`, `G`, `S`, `Q`, `Z`, `X` | Self-test and scripted-regression entries for the verification suite, not user modes |
 
-* **The Mode 13h dashboard** is kept unchanged so that the verified executable and earlier releases stay valid. It has the same learners and model file. With the official launcher, the Mode 12h interface never hands over to it: unknown keys are ignored, and every mouse target is handled inside Mode 12h.
-* **V, G and Q** write diagnostic `*.RAW` framebuffer captures to the current folder. They create new files and never overwrite.
-* **The root `RUN_NEURO86.bat`** with `packaging/` is the launcher of the earlier Mode 13h release. It runs the bare executable from a `dist` folder beside it and is kept for that release only.
+* The Mode 13h dashboard is part of the same executable and is kept unchanged so that the verified executable stays valid. From `NEURO86 Y` the interface never hands over to it.
+* V, G and Q write diagnostic `*.RAW` framebuffer captures to the current folder. They create new files and never overwrite.
 
 Legacy Mode 13h dashboard keys (bare executable):
 
@@ -89,53 +89,33 @@ Legacy Mode 13h dashboard keys (bare executable):
 * The learning curves and update inspector use live training history.
 * The digit dataset uses synthetic variations of ten 5×7 glyphs; its held-out accuracy applies to this fixture.
 
-## 4. Automated build and verification
+## 5. Automated verification
 
-Use PowerShell from the project root, with a new, empty staging directory for each command. The tools are:
-* TASM 4.1 and TLINK 7.1.30.1 in `C:\TASM\BIN`;
-* DOSBox Staging in `C:\Program Files\DOSBox Staging`;
-* Python, for host fixture and verification scripts.
-
-Legacy Mode 13h suite:
+Run PowerShell from the project root, with a new, empty staging directory under `build\` for each run. Requirements: TASM/TLINK in `C:\TASM\BIN`, DOSBox Staging in `C:\Program Files\DOSBox Staging`, and Python.
 
 ```powershell
-.\tests\stage.ps1 build\my-graphics-test
-.\tests\run.ps1 build\my-graphics-test
-.\tests\verify.ps1 build\my-graphics-test
+.\tests\stagemodern.ps1 build\reg01
+.\tests\runmodern.ps1 build\reg01
+.\tests\verifymodern.ps1 build\reg01
+python tests\stackcheck.py src\main.asm src
+.\tests\stagestack.ps1 build\stk01
+.\tests\runmodern.ps1 build\stk01
+python tests\checkstack.py build\stk01
 ```
 
-Mode 12h (current) suite, with stack proofs:
+* **Regression.** The stage copies `src/`, `tests/build.bat` and the guest harnesses, DOSBox assembles and runs everything inside the guest, and `verifymodern.ps1` checks the logs, framebuffer captures and model files against `tests/expected/` and independent Python references.
+* **Stack.** `stackcheck.py` is the static worst-case stack proof. The stack stage repeats the regression with a test-only watermark build (`/dSTACKPROBE`); the release build never defines it.
+* `tests\runone.ps1` runs a single guest harness for diagnosis.
 
-```powershell
-.\tests\stagemodern.ps1 build\my-modern-test
-.\tests\runmodern.ps1 build\my-modern-test
-.\tests\verifymodern.ps1 build\my-modern-test
-python tests\stackcheck.py modern\src\main.asm modern\src
-.\tests\stagestack.ps1 build\my-stack-test
-.\tests\runmodern.ps1 build\my-stack-test
-python tests\checkstack.py build\my-stack-test
-```
-
-* **Stack.** `stackcheck.py` is the static worst-case stack proof. The stack stage repeats the whole regression with a test-only stack watermark build (`/dSTACKPROBE`).
-* **Packaging.** A package candidate is assembled from a verified stage with `tests\makepackage.ps1`. It is then checked after extraction with `tests\packageqa.ps1`; pass `-KeysCom <stage>\EXITKEYS.COM` to compile the test proxy from `tests\qaproxy.cs`.
-* **Release consistency.** `tests\checkrelease.py` checks that the two clean stages, the package, the ZIP and the reports agree.
-
-**What a stage contains:**
-* the executable, listing, map and DOS logs;
-* actual VGA framebuffer captures.
-
-**What the regression runs:**
-* explicit diagnostic entry points for the original acceptance suite;
-* a graphical keyboard sequence through the application dispatcher;
-* a separate start of the no-argument executable.
-
-## 5. Evidence and acceptance
+## 6. Reports
 
 | Topic | Where |
 |---|---|
 | Progress log | docs/PROGRESS.md, docs/GRAPHICS_PROGRESS.md |
-| Current acceptance audit | evidence/mode12/ACCEPTANCE_AUDIT_CURRENT.md |
-| Candidate 05 visual review, screenshots, stack, security and performance | evidence/visual05/ |
-| Candidate 04 defect analysis and repairs | evidence/repair04/ |
+| Current acceptance audit | docs/verification/ACCEPTANCE_AUDIT_CURRENT.md |
+| Candidate 05 visual review, security, stack and performance | docs/verification/ |
+| Screenshots (framebuffer and DOSBox window) | docs/screenshots/ |
 | Manual (physical) acceptance checklist | MANUAL_ACCEPTANCE_CHECKLIST.md |
 | Known limitations | KNOWN_LIMITATIONS.md |
+
+Per-candidate evidence of earlier releases (logs, captures, packages, audits) is preserved in the Git history and is no longer in the working tree.

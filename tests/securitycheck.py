@@ -22,7 +22,7 @@ S8  OUT only to VGA sequencer/graphics/DAC ports.
 S9  No writes to code-segment labels (no self-modifying code).
 S10 Keyboard line buffer: accepted input is bounded (see report).
 
-Usage: python tests/securitycheck.py modern/src/main.asm modern/src [--selftest]
+Usage: python tests/securitycheck.py src/main.asm src [--selftest]
 """
 import os
 import re

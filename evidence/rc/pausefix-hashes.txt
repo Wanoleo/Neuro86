@@ -1,7 +1,0 @@
-
-Algorithm Hash                                                             Path
---------- ----                                                             ----
-SHA256    C0D2276E534616F947A2BC19DF6071D08E0C95F5513822480D8DE409026D1927 D:\Neuro86_Codex_Specification_Pack\build\pausefix02\NEURO86.EXE
-SHA256    C0D2276E534616F947A2BC19DF6071D08E0C95F5513822480D8DE409026D1927 D:\Neuro86_Codex_Specification_Pack\build\pausefix03\NEURO86.EXE
-
-

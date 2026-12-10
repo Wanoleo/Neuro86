@@ -1,1 +1,0 @@
-Dashboard first/partial redraw BIOS ticks: 4 / 1 (resolution ~55 ms); all focus planes equal full redraw

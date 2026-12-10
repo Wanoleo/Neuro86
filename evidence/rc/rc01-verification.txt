@@ -1,6 +1,0 @@
-PASS: MVP regression and signed 2D fixture.
-PASS: 500 digit scores, 50 predictions and tie flags, confusion matrix, epochs, held-out accuracy, blank/tie checks.
-PASS: independently located chart/plot markers and grid state pixels
-PASS: freshly generated independent reference outputs
-PASS: 40 desktop states, training metrics, heatmap cells, drawing, storage, silent output and default launch/exit
-PASS: six reference epochs through step entry and 27 extended graphical states

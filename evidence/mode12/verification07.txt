@@ -1,4 +1,0 @@
-PASS: plane sizes and independent rectangle pixel checks
-40 full-screen fills: 6 BIOS ticks, about 0.33 seconds (timer resolution ~55 ms)
-mouse reset result=0xffff, programmatic position=(160,300)
-10 custom seven-glyph wordmark redraws: 1 BIOS ticks, about 0.05 seconds

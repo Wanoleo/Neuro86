@@ -1,1 +1,0 @@
-Guest build or self-test failed in D:\Neuro86_Codex_Specification_Pack\build\auditnegative

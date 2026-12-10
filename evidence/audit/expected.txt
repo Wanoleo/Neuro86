@@ -1,1 +1,0 @@
-Baseline must reproduce release bytes. Candidate must reject malformed gate records before resetting model, use three-byte gate records, check overflow before stores, reject stale run directories, pass full unchanged regression. Alternate holdout: 50 globally novel triple-flip patterns, compare every DOS score and prediction to independently trained sparse model.

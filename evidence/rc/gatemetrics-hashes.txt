@@ -1,7 +1,0 @@
-
-Algorithm Hash                                                             Path
---------- ----                                                             ----
-SHA256    D860FAA3C3F1603147F3A917085AD9555458232141063A5B04146E9C7D18BFBC D:\Neuro86_Codex_Specification_Pack\build\gatemetrics02\NEURO86.EXE
-SHA256    D860FAA3C3F1603147F3A917085AD9555458232141063A5B04146E9C7D18BFBC D:\Neuro86_Codex_Specification_Pack\build\gatemetrics03\NEURO86.EXE
-
-

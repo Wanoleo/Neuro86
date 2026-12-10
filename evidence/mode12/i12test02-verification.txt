@@ -1,1 +1,0 @@
-PASS: empty and trained inspector frames captured; guest checks actual update components

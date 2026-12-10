@@ -11,7 +11,7 @@ def frame(name):
 assert (stage / "DEFAULT.TAG").read_text().strip() == "PASS"
 for name in ("DEFAULT.LOG", "DESKTOP.LOG"):
     assert (stage / name).read_bytes() == b"", name
-assert (stage / "MODEL.DAT").read_bytes() == Path("evidence/T04/AND.BIN").read_bytes()
+assert (stage / "MODEL.DAT").read_bytes() == Path("tests/expected/T04/AND.BIN").read_bytes()
 frames = [frame(f"UI{i:02}.RAW") for i in range(40)]
 assert frames[0] == frames[4] == frames[38]
 assert frames[2] != frames[3] and frames[21] != frames[23]

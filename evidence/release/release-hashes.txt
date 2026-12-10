@@ -1,3 +1,0 @@
-0796eb3ea0d5e1e22d51100ffb8836ada1b1a4839d3a1b2835d400ed9d8adf64 *build/releasecheck04/NEURO86.EXE
-0796eb3ea0d5e1e22d51100ffb8836ada1b1a4839d3a1b2835d400ed9d8adf64 *build/releasecheck05/NEURO86.EXE
-0796eb3ea0d5e1e22d51100ffb8836ada1b1a4839d3a1b2835d400ed9d8adf64 *build/regress02/NEURO86.EXE

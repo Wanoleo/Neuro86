@@ -1,1 +1,0 @@
-PASS: all 16 VGA attribute mappings and 48 DAC channel values match

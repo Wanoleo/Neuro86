@@ -1,5 +1,0 @@
-
-Algorithm : SHA256
-Hash      : DEDB7A28F4510F38622BC8CF134B50E21BA9C90F95534C5A748EEB1B947E701E
-Path      : D:\Neuro86_Codex_Specification_Pack\build\release\NEURO86.EXE
-

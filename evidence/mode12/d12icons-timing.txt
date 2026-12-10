@@ -1,1 +1,0 @@
-Full vs partial focus redraw ticks: 5 vs 1; ~55 ms resolution

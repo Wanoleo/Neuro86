@@ -41,6 +41,63 @@ vn_print:
     pop ax
     ret
 vnum endp
+; Display signed 32-bit CX:AX (CX high word) at DH:DL in colour BL.
+; Preserves general registers; at most 11 characters in numBuf.
+vwide proc near
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    push dx
+    push bx
+    mov bp,cx
+    mov dx,cx
+    test dx,8000h
+    jz vw_mag
+    not ax
+    not dx
+    add ax,1
+    adc dx,0
+vw_mag:
+    lea di,numBuf+11
+    mov byte ptr [di],0
+    mov bx,10
+vw_loop:
+    mov si,ax
+    mov ax,dx
+    xor dx,dx
+    div bx
+    mov cx,ax
+    mov ax,si
+    div bx
+    add dl,'0'
+    dec di
+    mov [di],dl
+    mov dx,cx
+    mov si,ax
+    or si,dx
+    jnz vw_loop
+    test bp,8000h
+    jz vw_print
+    dec di
+    mov byte ptr [di],'-'
+vw_print:
+    pop bx
+    pop dx
+    mov si,di
+    call vtext
+    pop bp
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
+vwide endp
 chart_page proc near
     call vclear
     mov vScreen,2
@@ -168,7 +225,8 @@ insp_fields:
     call vtext
     mov dx,0902h
     mov ax,word ptr updateScore
-    call vnum
+    mov cx,word ptr updateScore+2
+    call vwide
     mov dx,0a02h
     mov si,offset vParts
     call vtext
@@ -185,7 +243,8 @@ insp_fields:
     call vnum
     mov dl,27
     mov ax,word ptr updateScore
-    call vnum
+    mov cx,word ptr updateScore+2
+    call vwide
     mov dx,0d02h
     mov si,offset vInspectC
     call vtext
@@ -365,8 +424,9 @@ grid_scores:
     shl si,1
     shl si,1
     mov ax,word ptr dScores[si]
+    mov cx,word ptr dScores[si+2]
     mov dl,22
-    call vnum
+    call vwide
     inc di
     cmp di,10
     jb grid_scores

@@ -4,7 +4,7 @@
 
 No libraries, no floating point and no operating system beyond DOS and the BIOS. Every multiply, accumulate, weight update and pixel happens in hand-written 16-bit x86 code.
 
-![Neuro86 dashboard](evidence/visual05/native/K00_dashboard_initial.png)
+![Neuro86 dashboard](docs/screenshots/K00_dashboard_initial.png)
 
 > **Status:** release candidate 05.
 > * Automated verification passes, with the full regression run on two byte-identical clean builds.
@@ -108,32 +108,40 @@ flowchart LR
 | Assembler / linker | Borland Turbo Assembler 4.1, Turbo Link 7.1 |
 | Platform | MS-DOS API (INT 21h), VGA BIOS (INT 10h), keyboard BIOS (INT 16h), mouse driver (INT 33h) |
 | Emulator used for testing | DOSBox Staging 0.83.0 |
-| Development and verification tools *(not runtime)* | Python (fixture generation, frame and stack checkers), PowerShell (build, staging, packaging), C# (a small test input proxy for package QA) |
+| Development and verification tools *(not runtime)* | Python (fixture generation, frame, stack and security checkers), PowerShell (test staging and DOSBox orchestration) |
 
 **The application itself is 100 % 8086 assembly.**
 * NEURO86.EXE is about 55 KB: 32 KB code, 22 KB data and a 1 KB stack.
-* It has no runtime dependency on Python, PowerShell, C#, a C library or any other language.
-* Those tools only build the program, generate test fixtures and check its output. Under `tests/`, `fixtures/` and `packaging/` they are marked as non-runtime for GitHub's language statistics.
+* It has no runtime dependency on Python, PowerShell, a C library or any other language.
+* Those tools only build the program, generate test fixtures and check its output. Under `tests/` and `fixtures/` they are marked as non-runtime for GitHub's language statistics.
 
 ## Build and run it yourself (DOSBox + TASM)
 
-1. Install DOSBox Staging, and put TASM 4.1 and TLINK in a folder, for example `C:\TASM\BIN`.
-2. Start DOSBox and type the commands below. Use a path without spaces.
+No batch file, Python or PowerShell is needed. The project is assumed to be at `D:\Neuro86` and TASM 4.1 / TLINK 7.1 at `C:\TASM\BIN`.
+
+1. Open DOSBox Staging (tested with 0.83.0).
+2. Type these commands:
 
 ```
-mount c D:\path\to\Neuro86-repo\modern\src
+mount c D:\Neuro86
 mount t C:\TASM\BIN
 c:
-t:\tasm /la main.asm
-t:\tlink /m main.obj,neuro86.exe,main.map
+cd \src
+t:\tasm main.asm
+t:\tlink main.obj,neuro86.exe
 NEURO86 Y
 ```
+
+* `main.asm` is the entry point. TASM pulls in the 58 `.INC` files from the same folder through `include` directives.
+* The build writes `MAIN.OBJ`, `NEURO86.EXE` and `MAIN.MAP` into `src`; Git ignores them.
+* A prebuilt, verified copy is in `bin\NEURO86.EXE` (`cd \bin`, then `NEURO86 Y`).
+* For the sharp 640×480 display settings used in testing, start DOSBox with `dosbox -conf D:\Neuro86\dosbox\NEURO86.CONF`.
 
 * **`NEURO86 Y`** opens the 640×480 interface. The `Y` must be upper case.
 * **Controls:** arrows and Enter (or the mouse) open a module, Esc goes back, and Esc then Enter on the dashboard exits.
 * **Expected result:** the build gives exactly the verified executable, SHA-256 `5A857D5E…F1E77654CB9`.
 
-For the one-click packaged launcher, all command-line modes, and the automated test suite, see **[docs/BUILD_AND_VERIFY.md](docs/BUILD_AND_VERIFY.md)**.
+For all command-line modes and the automated test suite, see **[docs/BUILD_AND_VERIFY.md](docs/BUILD_AND_VERIFY.md)**.
 
 ## Verified results (candidate 05)
 
@@ -146,9 +154,9 @@ For the one-click packaged launcher, all command-line modes, and the automated t
 | Runtime stack watermark | 48 processes, at most 110 of 1024 bytes |
 | Security rules S1–S9 | **PASS**: 8086-only instructions, interrupt allowlist, carry-flag checks, fixed filenames, bounded reads, VGA-only port writes, no self-modifying code |
 | File handling | 11 invalid loads and 3 failed saves leave the files and the active model unchanged; backup round trip |
-| Package QA | Verified after extraction into a path with spaces; manifest of 109 files |
+| Manual DOSBox build | Commands above rebuild the identical executable; built-in self-test `NEURO86 Z` passes |
 
-Evidence: [evidence/visual05](evidence/visual05) (screenshots, before/after comparisons, logs) and [evidence/mode12/ACCEPTANCE_AUDIT_CURRENT.md](evidence/mode12/ACCEPTANCE_AUDIT_CURRENT.md).
+Reports: [docs/verification](docs/verification) (visual review, security addendum, stack and performance results) and [ACCEPTANCE_AUDIT_CURRENT.md](docs/verification/ACCEPTANCE_AUDIT_CURRENT.md). Full historical evidence for every candidate is in the Git history.
 
 ## Limitations
 
@@ -163,16 +171,17 @@ Full list: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 ## Repository structure
 
 ```
-modern/src/        Application source: main.asm + 58 include files (8086 assembly)
-modern/            Launcher, DOSBox configuration, package README
-src/               Earlier Mode 13h release source (kept for traceability)
-tests/             Guest test programs (ASM) and host checkers (Python/PowerShell)
-fixtures/          Digit dataset and its generator
-packaging/         Launcher files of the earlier Mode 13h release
-docs/              Requirements, ML and UI specifications, architecture, progress log
-evidence/          Logs, framebuffer captures and audits for every release candidate
-design/, prototype/  Design references and the Mode 12h prototype
+src/               Application source: main.asm (entry point) + 58 include files, 8086 assembly
+bin/NEURO86.EXE    Verified build of src/ (SHA-256 5A857D5E…F1E77654CB9)
+dosbox/            DOSBox configuration for the 640x480 display
+tests/             Automated verification: guest test programs (ASM), expected outputs,
+                   host checkers (Python) and DOSBox orchestration (PowerShell)
+fixtures/          Digit dataset manifest and its generator
+docs/              Specifications, architecture, build guide, progress log,
+                   screenshots/ and verification/ reports
 ```
+
+Earlier releases (the Mode 13h version, prototypes, packages and per-candidate evidence) are preserved in the Git history.
 
 ## Academic project
 

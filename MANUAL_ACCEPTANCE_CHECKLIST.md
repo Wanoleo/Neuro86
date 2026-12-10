@@ -1,16 +1,15 @@
 # Neuro86 — manual acceptance checklist, candidate 05
 
-Candidate under test: `academic-package-candidate-05.zip`
-ZIP SHA-256 `5BAEDF71E019C3A7F9FBA77313D8DA72D1BB00C28F9744794200A37A23F3DBF6`
-Executable `dist/NEURO86.EXE` SHA-256 `5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9`
+Candidate under test: the project folder `D:\Neuro86` (built from `src/`, or the prebuilt `bin/NEURO86.EXE`)
+Executable SHA-256 `5A857D5ECA851C8EAFB71FF3AF6D2923CFB2367F4B0F3D3F098A6F1E77654CB9`
 
-Candidate 05 keeps every candidate 04 repair. It replaces the typography, layout, palette and DOSBox display settings (evidence/VISUAL_REVIEW.md).
+Candidate 05 keeps every candidate 04 repair. It replaces the typography, layout, palette and DOSBox display settings (docs/verification/VISUAL_REVIEW.md).
 
 Two approvals are needed before v1.0.0 can be promoted:
 * **visual quality** (section 4);
 * **physical functionality** (sections 1–3).
 
-Candidate 04 was not physically tested, so sections 2–3 still decide whether its repairs work on the physical PC. Earlier checklists are kept: candidate 04 as MANUAL_ACCEPTANCE_CHECKLIST_CANDIDATE04.md, candidate 03 on `main`.
+Candidate 04 was not physically tested, so sections 2–3 still decide whether its repairs work on the physical PC. Earlier checklists (candidates 03 and 04) are in the Git history.
 
 Record what actually happened. Mark a step FAIL or NOT DONE rather than leaving it ambiguous. Note anything unexpected even if the step passed. For a FAIL, a phone photo or video of the screen is the most useful evidence.
 
@@ -24,20 +23,20 @@ Record what actually happened. Mark a step FAIL or NOT DONE rather than leaving 
 | Keyboard (layout, built-in/external) | |
 | Mouse / touchpad | |
 | DOSBox Staging version | |
-| Extraction folder (use one with a space in its path) | |
+| Project folder | |
 
-- [ ] 0.1 In PowerShell, `Get-FileHash .\academic-package-candidate-05.zip` prints the ZIP hash above.
-- [ ] 0.2 After extracting, `Get-FileHash .\dist\NEURO86.EXE` prints the executable hash above.
+- [ ] 0.1 Open DOSBox Staging with `dosbox -conf D:\Neuro86\dosbox\NEURO86.CONF` and type `mount c D:\Neuro86`, `mount t C:\TASM\BIN`, `c:`, `cd \src`, `t:\tasm main.asm`, `t:\tlink main.obj,neuro86.exe`. TASM reports no errors and no warnings.
+- [ ] 0.2 In PowerShell, `Get-FileHash D:\Neuro86\src\NEURO86.EXE` prints the executable hash above.
 
 ## 1. Launch
 
-- [ ] 1.1 Double-click `RUN_NEURO86.bat`. A DOSBox window opens with the 640×480 dashboard: NEURO86 header, READY, the sidebar (Overview … Model manager) and six cards. The text is sharp, not blurred, and the window is 4:3.
+- [ ] 1.1 At the `C:\SRC>` prompt type `NEURO86 Y`. The DOSBox window shows the 640×480 dashboard: NEURO86 header, READY, the sidebar (Overview … Model manager) and six cards. The text is sharp, not blurred, and the window is 4:3.
 - [ ] 1.2 **Without clicking**, move the mouse over the DOSBox window. The DOS arrow pointer is visible and follows the Windows pointer directly, with no capture click needed.
-- [ ] 1.3 Esc, then Enter: the window closes, the console does not say "did not complete successfully", and `dist\EXIT.OK` exists.
+- [ ] 1.3 Esc, then Enter: the program exits cleanly to the `C:\SRC>` prompt in text mode, with no garbage on screen.
 
 ## 2. Original defects, reproduced step by step
 
-Start the launcher again for this section.
+Run `NEURO86 Y` again for this section.
 
 ### 2A. Screen glitch on key and button presses
 
@@ -111,12 +110,12 @@ Start the launcher again for this section.
 - [ ] 3.1 Every dashboard card and sidebar item opens its module by click. Header "Back" and Esc return. The exit dialog's No keeps the program running and Yes exits.
 - [ ] 3.2 Gate Lab: the gate tabs, Train, Step epoch, Reset and Table respond to the mouse. Clicking next to (not on) a button does nothing.
 - [ ] 3.3 Model manager (F): after training a gate, S then Enter saves and L then Enter loads. Esc at a confirmation changes nothing. A typed, unstepped model shows "Typed values: Step one epoch, then save"
-- [ ] 3.4 Leave each module and come back. Then exit, restart the launcher and repeat 2B.1. No stale screen content, no garbage.
+- [ ] 3.4 Leave each module and come back. Then exit, run `NEURO86 Y` again and repeat 2B.1. No stale screen content, no garbage.
 - [ ] 3.5 Rapid mixed input for 30 seconds (keys and clicks in any module): no stuck screen, no garbage, no crash, and Esc always returns.
 
 ## 4. Visual acceptance (candidate 05)
 
-Compare with evidence/visual05/before_after in the repository: candidate 04 is on the left, candidate 05 on the right. Judge the DOSBox window at its normal size, and once maximised.
+Compare with the before/after pairs at https://github.com/Wanoleo/Neuro86/tree/be0c98e/evidence/visual05/before_after (Git history): candidate 04 is on the left, candidate 05 on the right. Judge the DOSBox window at its normal size, and once maximised.
 
 - [ ] 4.1 **Font.**
   - Labels are readable at normal window size.
@@ -147,7 +146,7 @@ Compare with evidence/visual05/before_after in the repository: candidate 04 is o
 
 ## 5. Independent security review (A26)
 
-Inputs: evidence/final/SOURCE_SECURITY_AUDIT.md, evidence/repair04/securitycheck.txt, modern/src/modelio.inc and modern/RUN_NEURO86.bat. New in candidate 04: a read-only keyboard-port read (`IN AL,60h`) for held-key detection, with no OUT, and direct VGA memory writes in the text renderer. New in candidate 05: the ROM font copy through INT 10h AX=1130h (evidence/SECURITY_ADDENDUM_05.md).
+Inputs: docs/SECURITY_AUDIT.md, docs/verification/securitycheck.txt and src/modelio.inc. New in candidate 04: a read-only keyboard-port read (`IN AL,60h`) for held-key detection, with no OUT, and direct VGA memory writes in the text renderer. New in candidate 05: the ROM font copy through INT 10h AX=1130h (docs/verification/SECURITY_ADDENDUM_05.md).
 
 - [ ] 5.1 Reviewer name, date and verdict (accept / changes required): ______
 

@@ -9,7 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SRC = os.path.join(ROOT, 'modern', 'src')
+SRC = os.path.join(ROOT, 'src')
 STACK = 1024
 # Minimum number of DOS processes in the batch whose watermark must be present.
 EXPECTED = {'NEURO86T': 1, 'NEURO86D': 20, 'NEURO86V': 1, 'NEURO86G': 1, 'NEURO86 ': 1,

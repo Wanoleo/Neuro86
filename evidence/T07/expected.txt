@@ -1,1 +1,0 @@
-Exactly 20 training and 5 held-out records per digit, 35 binary row-major pixels per record plus one label. Globally unique; no cross-split collisions or blank samples. Repeat generation must match byte-for-byte. DOS assembly validates count, features, per-class balance and labels before training. Full prior regression passes.

@@ -1,1 +1,0 @@
-interrupted by host Modern Standby 17:53:08-18:09:47 (Kernel-Power 506/507); emulator terminated at 18:10; not a test result

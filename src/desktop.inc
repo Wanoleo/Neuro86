@@ -789,6 +789,22 @@ progress_panel proc near
     ret
 progress_panel endp
 progress_count proc near
+    cmp c12Active,1
+    jne progress_mode13
+    ; Mode 12h: Esc between epochs stops training; other keys typed
+    ; during training are discarded so they cannot replay afterwards.
+    call ui_poll_cancel
+    cmp progressKind,1
+    jne progress_digit_check
+    call g12_progress
+    jmp progress_return_early
+progress_digit_check:
+    cmp progressKind,2
+    jne progress_return_early
+    call dg12_progress
+progress_return_early:
+    ret
+progress_mode13:
     push ax
     mov cx,160
     mov dx,80

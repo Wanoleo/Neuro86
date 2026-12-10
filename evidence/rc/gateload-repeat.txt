@@ -1,1 +1,0 @@
-PASS: valid v1 OR load synchronizes gate selector

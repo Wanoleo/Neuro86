@@ -2,7 +2,7 @@ param([Parameter(Mandatory)][string]$Directory)
 $ErrorActionPreference='Stop'
 if (!(Test-Path -LiteralPath $Directory)) {New-Item -ItemType Directory $Directory | Out-Null}
 if (Get-ChildItem -Force -LiteralPath $Directory) {throw 'Use an empty staging directory'}
-Copy-Item src/*,build.bat,tests/keys.asm,tests/exitkeys.asm,tests/inputs/*,tests/keytest.bat,tests/iotest.bat,tests/regress.bat -Destination $Directory
+Copy-Item src/*,tests/build.bat,tests/keys.asm,tests/exitkeys.asm,tests/inputs/*,tests/keytest.bat,tests/iotest.bat,tests/regress.bat -Destination $Directory
 python tests/modelcases.py $Directory
 if ($LASTEXITCODE) {throw 'Model fixtures failed'}
 @('6','0') | Set-Content -Encoding ascii "$Directory/POINT.IN"

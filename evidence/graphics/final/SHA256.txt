@@ -1,5 +1,0 @@
-
-Algorithm : SHA256
-Hash      : 5A2EE3276DD98A53C0D010A0923A8FFC05A58976BA865FA81BD62CCD5F129774
-Path      : D:\Neuro86_Codex_Specification_Pack\build\graphical\NEURO86.EXE
-

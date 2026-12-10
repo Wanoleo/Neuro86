@@ -15,6 +15,7 @@ vFailMsg db 'VGA check failed',13,10,'$'
 histMiss db 100 dup (0)
 histAcc db 100 dup (0)
 histCount dw 0
+lastUpdateValid db 0
 lastRow dw 0
 lastScore dd 0
 lastBefore dw 3 dup (0)
